@@ -11,6 +11,7 @@ import "node:stream";
 import "../_libs/cookie-es.mjs";
 import "../_libs/seroval-plugins.mjs";
 import "node:stream/web";
+import "../_runtime.mjs";
 import "../_libs/react-dom.mjs";
 import "util";
 import "crypto";
@@ -81,7 +82,7 @@ function getResponse() {
 }
 var HEADERS = { TSS_SHELL: "X-TSS_SHELL" };
 async function getStartManifest(matchedRoutes) {
-  const { tsrStartManifest } = await import("../_tanstack-start-manifest_v-D5suwlI-.mjs");
+  const { tsrStartManifest } = await import("../_tanstack-start-manifest_v-Ce7AvFMh.mjs");
   const startManifest = tsrStartManifest();
   const rootRoute = startManifest.routes[rootRouteId] = startManifest.routes[rootRouteId] || {};
   rootRoute.assets = rootRoute.assets || [];
@@ -683,7 +684,7 @@ var baseManifestPromise;
 var cachedFinalManifestPromise;
 async function loadEntries() {
   const [routerEntry, startEntry, pluginAdapters] = await Promise.all([
-    import("./router-CYeveTGJ.mjs").then((n) => n.r),
+    import("./router-dPS2ESRD.mjs").then((n) => n.router),
     import("./start-HYkvq4Ni.mjs"),
     import("../__23tanstack-start-plugin-adapters-Cwee5PKy.mjs")
   ]);

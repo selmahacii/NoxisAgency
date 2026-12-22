@@ -1,5 +1,14 @@
 import { Readable, PassThrough } from "node:stream";
-function lazyInherit(target, source, sourceKey) {
+function getNativeClass$1(key, current) {
+  let C = globalThis[key] || current;
+  let P = Object.getPrototypeOf(C);
+  while (typeof P === "function" && P.prototype) {
+    C = P;
+    P = Object.getPrototypeOf(C);
+  }
+  return globalThis[key] = C;
+}
+function lazyInherit$2(target, source, sourceKey) {
   for (const key of [...Object.getOwnPropertyNames(source), ...Object.getOwnPropertySymbols(source)]) {
     if (key === "constructor") continue;
     const targetDesc = Object.getOwnPropertyDescriptor(target, key);
@@ -26,8 +35,280 @@ function lazyInherit(target, source, sourceKey) {
     if (modified) Object.defineProperty(target, key, desc);
   }
 }
-const _needsNormRE = /(?:(?:^|\/)(?:\.|\.\.|%2e|%2e\.|\.%2e|%2e%2e)(?:\/|$))|[\\^\x80-\uffff]/i;
-const FastURL = /* @__PURE__ */ (() => {
+function isNullBodyStatus$1(status) {
+  status = +status;
+  return status < 200 || status === 204 || status === 205 || status === 304;
+}
+const kNativeResponse$1 = /* @__PURE__ */ Symbol.for("srvx.nativeResponse");
+function isValidStatusText$1(statusText) {
+  for (let i = 0; i < statusText.length; i++) {
+    const c = statusText.charCodeAt(i);
+    if (c > 255 || c === 127 || c < 32 && c !== 9) return false;
+  }
+  return true;
+}
+function withHeaders$1(init, headers) {
+  return {
+    status: init?.status,
+    statusText: init?.statusText,
+    headers
+  };
+}
+function disposeBody$1(body) {
+  if (body instanceof ReadableStream) disposeWebStream$1(body);
+  else if (typeof body?.pipe === "function") {
+    if (typeof body.destroy === "function") {
+      body.on?.("error", () => {
+      });
+      body.destroy();
+    } else body.abort?.();
+  }
+}
+const iterableStreams$1 = /* @__PURE__ */ new WeakSet();
+function disposeWebStream$1(stream) {
+  if (stream.locked || iterableStreams$1.has(stream) || getControllerState$1(stream)?.highWaterMark !== 0) {
+    stream.cancel().catch(() => {
+    });
+    return;
+  }
+  const reader = stream.getReader();
+  reader.read().catch(() => {
+  });
+  setImmediate(() => {
+    const controller = getInternalState$1(stream)?.controller;
+    ignoreNextCall$1(controller, "enqueue");
+    ignoreNextCall$1(controller, "close");
+    reader.cancel().catch(() => {
+    });
+  });
+}
+function ignoreNextCall$1(controller, method) {
+  Object.defineProperty(controller, method, {
+    configurable: true,
+    value: () => {
+      delete controller[method];
+    }
+  });
+}
+function getInternalState$1(target) {
+  const kState = Object.getOwnPropertySymbols(target).find((s) => s.description === "kState");
+  return kState && target[kState];
+}
+function getControllerState$1(stream) {
+  const controller = getInternalState$1(stream)?.controller;
+  return controller && getInternalState$1(controller);
+}
+function iterableToWeb$1(source) {
+  const iterator = source[Symbol.asyncIterator]();
+  let cancelled = false;
+  const stream = new ReadableStream({
+    async pull(controller) {
+      let chunk;
+      do {
+        const { done, value } = await iterator.next();
+        if (cancelled) return;
+        if (done) {
+          controller.close();
+          return;
+        }
+        chunk = value instanceof Uint8Array ? value : Buffer.from(value);
+      } while (chunk.byteLength === 0);
+      controller.enqueue(chunk);
+    },
+    async cancel() {
+      cancelled = true;
+      disposeBody$1(source);
+      await iterator.return?.();
+    }
+  }, { highWaterMark: 0 });
+  iterableStreams$1.add(stream);
+  return stream;
+}
+const NodeResponse$2 = /* @__PURE__ */ (() => {
+  const NativeResponse = getNativeClass$1(kNativeResponse$1, globalThis.Response);
+  const isBun = !!globalThis.Bun;
+  class NodeResponse2 {
+    #body;
+    #init;
+    #headers;
+    #response;
+    #derived;
+    constructor(body, init) {
+      if (init) validateInit(init);
+      this.#body = body;
+      this.#init = init;
+    }
+    static [Symbol.hasInstance](val) {
+      if (this.prototype === NodeResponse2.prototype) return val instanceof NativeResponse;
+      return Object.prototype.isPrototypeOf.call(this.prototype, val);
+    }
+    static json(data, init) {
+      const body = JSON.stringify(data);
+      if (body === void 0) throw new TypeError("Value is not JSON serializable");
+      let headers = init?.headers;
+      if (!headers) headers = { "content-type": "application/json" };
+      else {
+        const merged = new Headers(headers);
+        if (!merged.has("content-type")) merged.set("content-type", "application/json");
+        headers = merged;
+      }
+      return new NodeResponse2(body, init ? withHeaders$1(init, headers) : { headers });
+    }
+    get status() {
+      return this.#response?.status || this.#init?.status || 200;
+    }
+    get statusText() {
+      return this.#response?.statusText || this.#init?.statusText || "";
+    }
+    get headers() {
+      if (this.#response) return this.#response.headers;
+      if (this.#headers) return this.#headers;
+      return this.#headers = new Headers(this.#init?.headers);
+    }
+    get ok() {
+      if (this.#response) return this.#response.ok;
+      const status = this.status;
+      return status >= 200 && status < 300;
+    }
+    get _response() {
+      if (this.#response) return this.#response;
+      let body = this.#body;
+      if (body != null && isNullBodyStatus$1(this.status)) {
+        disposeBody$1(body);
+        body = null;
+      } else if (body && typeof body.pipe === "function" && !(body instanceof Readable)) {
+        const stream = new PassThrough();
+        body.pipe(stream);
+        const abort = body.abort;
+        if (abort) stream.once("close", () => abort());
+        body = stream;
+      }
+      if (typeof body?.[Symbol.asyncIterator] === "function" && !(body instanceof ReadableStream) && !Readable.isDisturbed(body)) body = iterableToWeb$1(body);
+      if (typeof body === "string") this.#derived = { length: Buffer.byteLength(body) };
+      else if (body instanceof ArrayBuffer || body instanceof Uint8Array || body instanceof DataView) this.#derived = { length: body.byteLength };
+      else if (body instanceof Blob) this.#derived = { length: body.size };
+      this.#response = new NativeResponse(body, this.#headers ? withHeaders$1(this.#init, this.#headers) : this.#init);
+      if (isBun && !this.#response.headers.has("content-type") && typeof body === "string") this.#derived.type = "text/plain;charset=UTF-8";
+      this.#init = void 0;
+      this.#headers = void 0;
+      this.#body = void 0;
+      return this.#response;
+    }
+    _withHeaders(headers, nullBody) {
+      const body = this.#response ? this.#response.body : this.#body;
+      if (nullBody) disposeBody$1(body);
+      const copy = new NodeResponse2(nullBody ? null : body, {
+        status: this.status,
+        statusText: this.statusText,
+        headers
+      });
+      if (!nullBody && this.#derived?.type) copy.#derived = { type: this.#derived.type };
+      return copy;
+    }
+    _toNodeResponse() {
+      const status = this.status;
+      const statusText = this.statusText;
+      let body;
+      let contentType;
+      let contentLength;
+      if (this.#response) {
+        body = this.#response.body;
+        contentType = this.#derived?.type;
+        if (!this.#response.bodyUsed) contentLength = this.#derived?.length;
+      } else if (this.#body != null && isNullBodyStatus$1(status)) disposeBody$1(this.#body);
+      else if (this.#body != null) {
+        if (this.#body instanceof ReadableStream) {
+          body = this.#body;
+          contentType = this.#derived?.type;
+        } else if (typeof this.#body === "string") {
+          body = this.#body;
+          contentType = "text/plain; charset=UTF-8";
+          contentLength = Buffer.byteLength(this.#body);
+        } else if (this.#body instanceof ArrayBuffer) {
+          body = Buffer.from(this.#body);
+          contentLength = this.#body.byteLength;
+        } else if (this.#body instanceof Uint8Array) {
+          body = this.#body;
+          contentLength = this.#body.byteLength;
+        } else if (this.#body instanceof DataView) {
+          body = Buffer.from(this.#body.buffer, this.#body.byteOffset, this.#body.byteLength);
+          contentLength = this.#body.byteLength;
+        } else if (this.#body instanceof Blob) {
+          body = this.#body.stream();
+          contentType = this.#body.type;
+          contentLength = this.#body.size;
+        } else if (typeof this.#body.pipe === "function") body = this.#body;
+        else body = this._response.body;
+      }
+      const headers = [];
+      const initHeaders = this.#init?.headers;
+      const headerEntries = this.#response?.headers || this.#headers || (initHeaders ? Array.isArray(initHeaders) ? initHeaders : initHeaders?.entries ? initHeaders.entries() : Object.entries(initHeaders) : void 0);
+      let hasContentTypeHeader;
+      let hasContentLength;
+      let hasTransferEncoding;
+      if (headerEntries) for (const [key, value] of headerEntries) {
+        const lowerKey = typeof key === "string" ? key.toLowerCase() : String(key);
+        if (Array.isArray(value)) for (const v of value) headers.push(lowerKey, v);
+        else headers.push(lowerKey, value);
+        if (lowerKey === "content-type") hasContentTypeHeader = true;
+        else if (lowerKey === "content-length") hasContentLength = true;
+        else if (lowerKey === "transfer-encoding") hasTransferEncoding = true;
+      }
+      if (contentType && !hasContentTypeHeader) headers.push("content-type", contentType);
+      if (contentLength != null && !hasContentLength && !hasTransferEncoding) headers.push("content-length", String(contentLength));
+      this.#init = void 0;
+      this.#headers = void 0;
+      this.#response = void 0;
+      this.#derived = void 0;
+      this.#body = void 0;
+      return {
+        status,
+        statusText,
+        headers,
+        body
+      };
+    }
+  }
+  function validateInit(init) {
+    const status = init.status;
+    if (status !== void 0 && !(status >= 100 && status <= 599)) new NativeResponse(null, { status });
+    const statusText = init.statusText;
+    if (statusText && !(typeof statusText === "string" && isValidStatusText$1(statusText))) new NativeResponse(null, { statusText });
+  }
+  lazyInherit$2(NodeResponse2.prototype, NativeResponse.prototype, "_response");
+  Object.setPrototypeOf(NodeResponse2, NativeResponse);
+  Object.setPrototypeOf(NodeResponse2.prototype, NativeResponse.prototype);
+  return NodeResponse2;
+})();
+function lazyInherit$1(target, source, sourceKey) {
+  for (const key of [...Object.getOwnPropertyNames(source), ...Object.getOwnPropertySymbols(source)]) {
+    if (key === "constructor") continue;
+    const targetDesc = Object.getOwnPropertyDescriptor(target, key);
+    const desc = Object.getOwnPropertyDescriptor(source, key);
+    let modified = false;
+    if (desc.get) {
+      modified = true;
+      desc.get = targetDesc?.get || function() {
+        return this[sourceKey][key];
+      };
+    }
+    if (desc.set) {
+      modified = true;
+      desc.set = targetDesc?.set || function(value) {
+        this[sourceKey][key] = value;
+      };
+    }
+    if (!targetDesc?.value && typeof desc.value === "function") {
+      modified = true;
+      desc.value = function(...args) {
+        return this[sourceKey][key](...args);
+      };
+    }
+    if (modified) Object.defineProperty(target, key, desc);
+  }
+}
+const _needsNormRE$1 = /(?:(?:^|\/)(?:\.|\.\.|%2e|%2e\.|\.%2e|%2e%2e)(?:\/|$))|[\\^\x80-\uffff]/i;
+const FastURL$1 = /* @__PURE__ */ (() => {
   const NativeURL = globalThis.URL;
   const FastURL2 = class URL {
     #url;
@@ -41,7 +322,7 @@ const FastURL = /* @__PURE__ */ (() => {
     constructor(url) {
       if (typeof url === "string") if (url[0] === "/") this.#href = url;
       else this.#url = new NativeURL(url);
-      else if (_needsNormRE.test(url.pathname)) this.#url = new NativeURL(`${url.protocol || "http:"}//${url.host || "localhost"}${url.pathname}${url.search || ""}`);
+      else if (_needsNormRE$1.test(url.pathname)) this.#url = new NativeURL(`${url.protocol || "http:"}//${url.host || "localhost"}${url.pathname}${url.search || ""}`);
       else {
         this.#protocol = url.protocol;
         this.#host = url.host;
@@ -122,12 +403,12 @@ const FastURL = /* @__PURE__ */ (() => {
       return this.href;
     }
   };
-  lazyInherit(FastURL2.prototype, NativeURL.prototype, "_url");
+  lazyInherit$1(FastURL2.prototype, NativeURL.prototype, "_url");
   Object.setPrototypeOf(FastURL2.prototype, NativeURL.prototype);
   Object.setPrototypeOf(FastURL2, NativeURL);
   return FastURL2;
 })();
-const NodeResponse = /* @__PURE__ */ (() => {
+const NodeResponse$1 = /* @__PURE__ */ (() => {
   const NativeResponse = globalThis.Response;
   const STATUS_CODES = globalThis.process?.getBuiltinModule?.("node:http")?.STATUS_CODES || {};
   class NodeResponse2 {
@@ -230,6 +511,457 @@ const NodeResponse = /* @__PURE__ */ (() => {
       };
     }
   }
+  lazyInherit$1(NodeResponse2.prototype, NativeResponse.prototype, "_response");
+  Object.setPrototypeOf(NodeResponse2, NativeResponse);
+  Object.setPrototypeOf(NodeResponse2.prototype, NativeResponse.prototype);
+  return NodeResponse2;
+})();
+function getNativeClass(key, current) {
+  let C = globalThis[key] || current;
+  let P = Object.getPrototypeOf(C);
+  while (typeof P === "function" && P.prototype) {
+    C = P;
+    P = Object.getPrototypeOf(C);
+  }
+  return globalThis[key] = C;
+}
+function lazyInherit(target, source, sourceKey) {
+  for (const key of [...Object.getOwnPropertyNames(source), ...Object.getOwnPropertySymbols(source)]) {
+    if (key === "constructor") continue;
+    const targetDesc = Object.getOwnPropertyDescriptor(target, key);
+    const desc = Object.getOwnPropertyDescriptor(source, key);
+    let modified = false;
+    if (desc.get) {
+      modified = true;
+      desc.get = targetDesc?.get || function() {
+        return this[sourceKey][key];
+      };
+    }
+    if (desc.set) {
+      modified = true;
+      desc.set = targetDesc?.set || function(value) {
+        this[sourceKey][key] = value;
+      };
+    }
+    if (!targetDesc?.value && typeof desc.value === "function") {
+      modified = true;
+      desc.value = function(...args) {
+        return this[sourceKey][key](...args);
+      };
+    }
+    if (modified) Object.defineProperty(target, key, desc);
+  }
+}
+const _needsNormRE = /(?:(?:^|\/)(?:\.|\.\.|%2e|%2e\.|\.%2e|%2e%2e)(?:\/|$))|[\\^#"<>{}`\x00-\x20\x7f-\uffff]/i;
+const _searchNeedsNormRE = /[#"'<>\x00-\x20\x7f-\uffff]/;
+const _originFormNeedsNormRE = /[\\^#"'<>{}`\x00-\x20\x7f-￿]|\/(?:\.|%2e)(?:\.|%2e)?(?:[/?]|$)/i;
+const FastURL = /* @__PURE__ */ (() => {
+  const NativeURL = globalThis.URL;
+  const NativeSearchParams = globalThis.URLSearchParams;
+  const FastURLSearchParams = class URLSearchParams {
+    #owner;
+    #params;
+    constructor(owner) {
+      this.#owner = owner;
+    }
+    static [Symbol.hasInstance](val) {
+      return val instanceof NativeSearchParams;
+    }
+    _adopt(params) {
+      this.#params = params;
+    }
+    get _params() {
+      if (!this.#params) {
+        const search = this.#owner.search;
+        this.#params ??= new NativeSearchParams(search);
+      }
+      return this.#params;
+    }
+    #mutable() {
+      this.#owner._url;
+      return this.#params;
+    }
+    append(name, value) {
+      this.#mutable().append(name, value);
+    }
+    set(name, value) {
+      this.#mutable().set(name, value);
+    }
+    delete(name, value) {
+      this.#mutable().delete(name, value);
+    }
+    sort() {
+      this.#mutable().sort();
+    }
+    forEach(callback, thisArg) {
+      if (typeof callback !== "function") throw new TypeError("URLSearchParams.forEach requires a callback");
+      let params = this._params;
+      let entries = params.entries();
+      let visited = 0;
+      for (let next = entries.next(); !next.done; next = entries.next()) {
+        visited++;
+        Reflect.apply(callback, thisArg, [
+          next.value[1],
+          next.value[0],
+          this
+        ]);
+        if (this.#params !== params) {
+          params = this.#params;
+          entries = params.entries();
+          for (let i = 0; i < visited; i++) entries.next();
+        }
+      }
+    }
+  };
+  lazyInherit(FastURLSearchParams.prototype, NativeSearchParams.prototype, "_params");
+  Object.setPrototypeOf(FastURLSearchParams.prototype, NativeSearchParams.prototype);
+  Object.setPrototypeOf(FastURLSearchParams, NativeSearchParams);
+  const FastURL2 = class URL {
+    #url;
+    #href;
+    #protocol;
+    #host;
+    #pathname;
+    #search;
+    #searchParams;
+    #pos;
+    constructor(url) {
+      if (typeof url === "string") {
+        const isOriginForm = url[0] === "/";
+        if (isOriginForm && !_originFormNeedsNormRE.test(url)) this.#href = `http://localhost${url}`;
+        else this.#url = new NativeURL(isOriginForm ? `http://localhost${url}` : url);
+      } else if (_needsNormRE.test(url.pathname) || url.search && _searchNeedsNormRE.test(url.search)) this.#url = new NativeURL(`${url.protocol || "http:"}//${url.host || "localhost"}${url.pathname}${url.search || ""}`);
+      else {
+        this.#protocol = url.protocol;
+        this.#host = url.host;
+        this.#pathname = url.pathname;
+        this.#search = url.search;
+      }
+    }
+    static [Symbol.hasInstance](val) {
+      return val instanceof NativeURL;
+    }
+    get _url() {
+      if (this.#url) return this.#url;
+      this.#url = new NativeURL(this.href);
+      this.#href = void 0;
+      this.#protocol = void 0;
+      this.#host = void 0;
+      this.#pathname = void 0;
+      this.#search = void 0;
+      this.#pos = void 0;
+      this.#searchParams?._adopt(this.#url.searchParams);
+      return this.#url;
+    }
+    get href() {
+      if (this.#url) return this.#url.href;
+      if (!this.#href) this.#href = `${this.#protocol || "http:"}//${this.#host || "localhost"}${this.#pathname || "/"}${this.#search || ""}`;
+      return this.#href;
+    }
+    #getPos() {
+      if (!this.#pos) {
+        const url = this.href;
+        const protoIndex = url.indexOf("://");
+        const pathnameIndex = protoIndex === -1 ? -1 : url.indexOf("/", protoIndex + 4);
+        const qIndex = pathnameIndex === -1 ? -1 : url.indexOf("?", pathnameIndex);
+        this.#pos = [
+          protoIndex,
+          pathnameIndex,
+          qIndex
+        ];
+      }
+      return this.#pos;
+    }
+    get pathname() {
+      if (this.#url) return this.#url.pathname;
+      if (this.#pathname === void 0) {
+        const [, pathnameIndex, queryIndex] = this.#getPos();
+        if (pathnameIndex === -1) return this._url.pathname;
+        this.#pathname = this.href.slice(pathnameIndex, queryIndex === -1 ? void 0 : queryIndex);
+      }
+      return this.#pathname;
+    }
+    get search() {
+      if (this.#url) return this.#url.search;
+      if (this.#search === void 0) {
+        const [, pathnameIndex, queryIndex] = this.#getPos();
+        if (pathnameIndex === -1) return this._url.search;
+        const url = this.href;
+        this.#search = queryIndex === -1 || queryIndex === url.length - 1 ? "" : url.slice(queryIndex);
+      }
+      return this.#search === "?" ? "" : this.#search;
+    }
+    get searchParams() {
+      if (this.#searchParams) return this.#searchParams;
+      if (this.#url) return this.#url.searchParams;
+      return this.#searchParams = new FastURLSearchParams(this);
+    }
+    get protocol() {
+      if (this.#url) return this.#url.protocol;
+      if (this.#protocol === void 0) {
+        const [protocolIndex] = this.#getPos();
+        if (protocolIndex === -1) return this._url.protocol;
+        const url = this.href;
+        this.#protocol = url.slice(0, protocolIndex + 1);
+      }
+      return this.#protocol;
+    }
+    get hash() {
+      if (this.#url) return this.#url.hash;
+      return "";
+    }
+    toString() {
+      return this.href;
+    }
+    toJSON() {
+      return this.href;
+    }
+  };
+  lazyInherit(FastURL2.prototype, NativeURL.prototype, "_url");
+  Object.setPrototypeOf(FastURL2.prototype, NativeURL.prototype);
+  Object.setPrototypeOf(FastURL2, NativeURL);
+  return FastURL2;
+})();
+function isNullBodyStatus(status) {
+  status = +status;
+  return status < 200 || status === 204 || status === 205 || status === 304;
+}
+const kNativeResponse = /* @__PURE__ */ Symbol.for("srvx.nativeResponse");
+function isValidStatusText(statusText) {
+  for (let i = 0; i < statusText.length; i++) {
+    const c = statusText.charCodeAt(i);
+    if (c > 255 || c === 127 || c < 32 && c !== 9) return false;
+  }
+  return true;
+}
+function withHeaders(init, headers) {
+  return {
+    status: init?.status,
+    statusText: init?.statusText,
+    headers
+  };
+}
+function disposeBody(body) {
+  if (body instanceof ReadableStream) disposeWebStream(body);
+  else if (typeof body?.pipe === "function") {
+    if (typeof body.destroy === "function") {
+      body.on?.("error", () => {
+      });
+      body.destroy();
+    } else body.abort?.();
+  }
+}
+const iterableStreams = /* @__PURE__ */ new WeakSet();
+function disposeWebStream(stream) {
+  if (stream.locked || iterableStreams.has(stream) || getControllerState(stream)?.highWaterMark !== 0) {
+    stream.cancel().catch(() => {
+    });
+    return;
+  }
+  const reader = stream.getReader();
+  reader.read().catch(() => {
+  });
+  setImmediate(() => {
+    const controller = getInternalState(stream)?.controller;
+    ignoreNextCall(controller, "enqueue");
+    ignoreNextCall(controller, "close");
+    reader.cancel().catch(() => {
+    });
+  });
+}
+function ignoreNextCall(controller, method) {
+  Object.defineProperty(controller, method, {
+    configurable: true,
+    value: () => {
+      delete controller[method];
+    }
+  });
+}
+function getInternalState(target) {
+  const kState = Object.getOwnPropertySymbols(target).find((s) => s.description === "kState");
+  return kState && target[kState];
+}
+function getControllerState(stream) {
+  const controller = getInternalState(stream)?.controller;
+  return controller && getInternalState(controller);
+}
+function iterableToWeb(source) {
+  const iterator = source[Symbol.asyncIterator]();
+  let cancelled = false;
+  const stream = new ReadableStream({
+    async pull(controller) {
+      let chunk;
+      do {
+        const { done, value } = await iterator.next();
+        if (cancelled) return;
+        if (done) {
+          controller.close();
+          return;
+        }
+        chunk = value instanceof Uint8Array ? value : Buffer.from(value);
+      } while (chunk.byteLength === 0);
+      controller.enqueue(chunk);
+    },
+    async cancel() {
+      cancelled = true;
+      disposeBody(source);
+      await iterator.return?.();
+    }
+  }, { highWaterMark: 0 });
+  iterableStreams.add(stream);
+  return stream;
+}
+const NodeResponse = /* @__PURE__ */ (() => {
+  const NativeResponse = getNativeClass(kNativeResponse, globalThis.Response);
+  const isBun = !!globalThis.Bun;
+  class NodeResponse2 {
+    #body;
+    #init;
+    #headers;
+    #response;
+    #derived;
+    constructor(body, init) {
+      if (init) validateInit(init);
+      this.#body = body;
+      this.#init = init;
+    }
+    static [Symbol.hasInstance](val) {
+      if (this.prototype === NodeResponse2.prototype) return val instanceof NativeResponse;
+      return Object.prototype.isPrototypeOf.call(this.prototype, val);
+    }
+    static json(data, init) {
+      const body = JSON.stringify(data);
+      if (body === void 0) throw new TypeError("Value is not JSON serializable");
+      let headers = init?.headers;
+      if (!headers) headers = { "content-type": "application/json" };
+      else {
+        const merged = new Headers(headers);
+        if (!merged.has("content-type")) merged.set("content-type", "application/json");
+        headers = merged;
+      }
+      return new NodeResponse2(body, init ? withHeaders(init, headers) : { headers });
+    }
+    get status() {
+      return this.#response?.status || this.#init?.status || 200;
+    }
+    get statusText() {
+      return this.#response?.statusText || this.#init?.statusText || "";
+    }
+    get headers() {
+      if (this.#response) return this.#response.headers;
+      if (this.#headers) return this.#headers;
+      return this.#headers = new Headers(this.#init?.headers);
+    }
+    get ok() {
+      if (this.#response) return this.#response.ok;
+      const status = this.status;
+      return status >= 200 && status < 300;
+    }
+    get _response() {
+      if (this.#response) return this.#response;
+      let body = this.#body;
+      if (body != null && isNullBodyStatus(this.status)) {
+        disposeBody(body);
+        body = null;
+      } else if (body && typeof body.pipe === "function" && !(body instanceof Readable)) {
+        const stream = new PassThrough();
+        body.pipe(stream);
+        const abort = body.abort;
+        if (abort) stream.once("close", () => abort());
+        body = stream;
+      }
+      if (typeof body?.[Symbol.asyncIterator] === "function" && !(body instanceof ReadableStream) && !Readable.isDisturbed(body)) body = iterableToWeb(body);
+      if (typeof body === "string") this.#derived = { length: Buffer.byteLength(body) };
+      else if (body instanceof ArrayBuffer || body instanceof Uint8Array || body instanceof DataView) this.#derived = { length: body.byteLength };
+      else if (body instanceof Blob) this.#derived = { length: body.size };
+      this.#response = new NativeResponse(body, this.#headers ? withHeaders(this.#init, this.#headers) : this.#init);
+      if (isBun && !this.#response.headers.has("content-type") && typeof body === "string") this.#derived.type = "text/plain;charset=UTF-8";
+      this.#init = void 0;
+      this.#headers = void 0;
+      this.#body = void 0;
+      return this.#response;
+    }
+    _withHeaders(headers, nullBody) {
+      const body = this.#response ? this.#response.body : this.#body;
+      if (nullBody) disposeBody(body);
+      const copy = new NodeResponse2(nullBody ? null : body, {
+        status: this.status,
+        statusText: this.statusText,
+        headers
+      });
+      if (!nullBody && this.#derived?.type) copy.#derived = { type: this.#derived.type };
+      return copy;
+    }
+    _toNodeResponse() {
+      const status = this.status;
+      const statusText = this.statusText;
+      let body;
+      let contentType;
+      let contentLength;
+      if (this.#response) {
+        body = this.#response.body;
+        contentType = this.#derived?.type;
+        if (!this.#response.bodyUsed) contentLength = this.#derived?.length;
+      } else if (this.#body != null && isNullBodyStatus(status)) disposeBody(this.#body);
+      else if (this.#body != null) {
+        if (this.#body instanceof ReadableStream) {
+          body = this.#body;
+          contentType = this.#derived?.type;
+        } else if (typeof this.#body === "string") {
+          body = this.#body;
+          contentType = "text/plain; charset=UTF-8";
+          contentLength = Buffer.byteLength(this.#body);
+        } else if (this.#body instanceof ArrayBuffer) {
+          body = Buffer.from(this.#body);
+          contentLength = this.#body.byteLength;
+        } else if (this.#body instanceof Uint8Array) {
+          body = this.#body;
+          contentLength = this.#body.byteLength;
+        } else if (this.#body instanceof DataView) {
+          body = Buffer.from(this.#body.buffer, this.#body.byteOffset, this.#body.byteLength);
+          contentLength = this.#body.byteLength;
+        } else if (this.#body instanceof Blob) {
+          body = this.#body.stream();
+          contentType = this.#body.type;
+          contentLength = this.#body.size;
+        } else if (typeof this.#body.pipe === "function") body = this.#body;
+        else body = this._response.body;
+      }
+      const headers = [];
+      const initHeaders = this.#init?.headers;
+      const headerEntries = this.#response?.headers || this.#headers || (initHeaders ? Array.isArray(initHeaders) ? initHeaders : initHeaders?.entries ? initHeaders.entries() : Object.entries(initHeaders) : void 0);
+      let hasContentTypeHeader;
+      let hasContentLength;
+      let hasTransferEncoding;
+      if (headerEntries) for (const [key, value] of headerEntries) {
+        const lowerKey = typeof key === "string" ? key.toLowerCase() : String(key);
+        if (Array.isArray(value)) for (const v of value) headers.push(lowerKey, v);
+        else headers.push(lowerKey, value);
+        if (lowerKey === "content-type") hasContentTypeHeader = true;
+        else if (lowerKey === "content-length") hasContentLength = true;
+        else if (lowerKey === "transfer-encoding") hasTransferEncoding = true;
+      }
+      if (contentType && !hasContentTypeHeader) headers.push("content-type", contentType);
+      if (contentLength != null && !hasContentLength && !hasTransferEncoding) headers.push("content-length", String(contentLength));
+      this.#init = void 0;
+      this.#headers = void 0;
+      this.#response = void 0;
+      this.#derived = void 0;
+      this.#body = void 0;
+      return {
+        status,
+        statusText,
+        headers,
+        body
+      };
+    }
+  }
+  function validateInit(init) {
+    const status = init.status;
+    if (status !== void 0 && !(status >= 100 && status <= 599)) new NativeResponse(null, { status });
+    const statusText = init.statusText;
+    if (statusText && !(typeof statusText === "string" && isValidStatusText(statusText))) new NativeResponse(null, { statusText });
+  }
   lazyInherit(NodeResponse2.prototype, NativeResponse.prototype, "_response");
   Object.setPrototypeOf(NodeResponse2, NativeResponse);
   Object.setPrototypeOf(NodeResponse2.prototype, NativeResponse.prototype);
@@ -237,5 +969,8 @@ const NodeResponse = /* @__PURE__ */ (() => {
 })();
 export {
   FastURL as F,
-  NodeResponse as N
+  NodeResponse as N,
+  FastURL$1 as a,
+  NodeResponse$1 as b,
+  NodeResponse$2 as c
 };

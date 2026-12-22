@@ -1,12 +1,13 @@
 {
-  "date": "2026-05-04T14:12:04.972Z",
+  "date": "2026-12-22T13:33:09.710Z",
   "preset": "vercel",
+  "envName": "production",
   "framework": {
     "name": "nitro",
-    "version": "3.0.260429-beta"
+    "version": "3.0.261221-rc"
   },
   "versions": {
-    "nitro": "3.0.260429-beta"
+    "nitro": "3.0.261221-rc"
   },
   "serverEntry": "functions/__server.func/index.mjs",
   "publicDir": "static",
@@ -17,9 +18,10 @@
   "config": {
     "vercel": {
       "skewProtection": false,
+      "immutableStaticFiles": false,
       "cronHandlerRoute": "/_vercel/cron",
       "functions": {
-        "runtime": "nodejs24.x"
+        "runtime": "nodejs22.x"
       }
     }
   }

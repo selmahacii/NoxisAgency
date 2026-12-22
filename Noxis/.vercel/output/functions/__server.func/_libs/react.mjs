@@ -1,6 +1,4 @@
-function getDefaultExportFromCjs(x) {
-  return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, "default") ? x["default"] : x;
-}
+import { g as getDefaultExportFromCjs } from "../_runtime.mjs";
 var react = { exports: {} };
 var react_production = {};
 var hasRequiredReact_production;
@@ -481,7 +479,6 @@ var jsxRuntimeExports = requireJsxRuntime();
 export {
   React as R,
   requireReact as a,
-  getDefaultExportFromCjs as g,
   jsxRuntimeExports as j,
   reactExports as r
 };
