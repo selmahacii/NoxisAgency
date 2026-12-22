@@ -5,8 +5,6 @@ import { StartSection } from "@/components/sections/StartSection";
 import { Services } from "@/components/sections/Services";
 import { FeaturesChess } from "@/components/sections/FeaturesChess";
 import { FeaturesGrid } from "@/components/sections/FeaturesGrid";
-import { Stats } from "@/components/sections/Stats";
-import { Testimonials } from "@/components/sections/Testimonials";
 import { CtaFooter } from "@/components/sections/CtaFooter";
 import { Portfolio } from "@/components/sections/Portfolio";
 import { Reveal } from "@/components/Reveal";
@@ -41,8 +39,6 @@ function Index() {
       <Reveal><StartSection /></Reveal>
       <Reveal><FeaturesChess /></Reveal>
       <Reveal><FeaturesGrid /></Reveal>
-      <Reveal><Stats /></Reveal>
-      <Reveal><Testimonials /></Reveal>
       <Reveal><CtaFooter /></Reveal>
     </main>
   );

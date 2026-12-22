@@ -13,6 +13,8 @@ import {
   Clock,
   Coins
 } from "lucide-react";
+import { SendLinks } from "@/components/SendLinks";
+import { contactLinks } from "@/lib/contact";
 
 interface ProjectPlannerProps {
   isOpen: boolean;
@@ -71,8 +73,7 @@ export function ProjectPlanner({ isOpen, onClose }: ProjectPlannerProps) {
     email: "",
     message: "",
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [links, setLinks] = useState<ReturnType<typeof contactLinks> | null>(null);
 
   const toggleService = (id: string) => {
     setFormData(prev => ({
@@ -93,12 +94,18 @@ export function ProjectPlanner({ isOpen, onClose }: ProjectPlannerProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    // Simulate API call
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSuccess(true);
-    }, 2000);
+    const labels = (ids: string[], options: { id: string; label: string }[]) =>
+      options.filter((o) => ids.includes(o.id)).map((o) => o.label).join(", ");
+    setLinks(
+      contactLinks("Demande de projet (site Noxis)", {
+        Nom: formData.name,
+        Email: formData.email,
+        Services: labels(formData.services, serviceOptions),
+        Budget: labels([formData.budget], budgetOptions),
+        Délai: labels([formData.timeline], timelineOptions),
+        Détails: formData.message,
+      }),
+    );
   };
 
   if (!isOpen) return null;
@@ -137,7 +144,7 @@ export function ProjectPlanner({ isOpen, onClose }: ProjectPlannerProps) {
           </button>
 
           <div className="p-8 md:p-12">
-            {!isSuccess ? (
+            {!links ? (
               <div className="space-y-10">
                 <header className="space-y-2">
                   <span className="text-[10px] uppercase tracking-[0.2em] text-primary font-bold">
@@ -296,10 +303,10 @@ export function ProjectPlanner({ isOpen, onClose }: ProjectPlannerProps) {
                   ) : (
                     <button
                       onClick={handleSubmit}
-                      disabled={!formData.name || !formData.email || isSubmitting}
+                      disabled={!formData.name || !formData.email}
                       className="bg-primary text-primary-foreground px-8 py-3 rounded-full flex items-center gap-2 text-sm font-medium hover:bg-primary/90 transition disabled:opacity-30"
                     >
-                      {isSubmitting ? "Envoi..." : "Envoyer ma demande"} <Send className="h-4 w-4" />
+                      Préparer ma demande <Send className="h-4 w-4" />
                     </button>
                   )}
                 </footer>
@@ -311,19 +318,17 @@ export function ProjectPlanner({ isOpen, onClose }: ProjectPlannerProps) {
                 className="py-12 flex flex-col items-center text-center space-y-6"
               >
                 <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center">
-                  <Check className="h-10 w-10 text-primary" />
+                  <Send className="h-10 w-10 text-primary" />
                 </div>
                 <div className="space-y-2">
-                  <h2 className="text-3xl font-heading italic text-foreground tracking-tight">Demande reçue !</h2>
-                  <p className="text-foreground/50 font-body font-light text-base max-w-xs mx-auto">
-                    Nous analysons vos besoins et reviendrons vers vous sous 24h avec une vision claire.
-                  </p>
+                  <h2 className="text-3xl font-heading italic text-foreground tracking-tight">Dernière étape</h2>
+                  <SendLinks links={links} />
                 </div>
                 <button
-                  onClick={onClose}
-                  className="bg-foreground text-background px-8 py-3 rounded-full text-sm font-medium hover:opacity-90 transition"
+                  onClick={() => setLinks(null)}
+                  className="text-foreground/50 underline text-sm"
                 >
-                  Fermer
+                  Modifier ma demande
                 </button>
               </motion.div>
             )}

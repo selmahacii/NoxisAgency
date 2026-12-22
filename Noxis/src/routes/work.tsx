@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "@/components/sections/Navbar";
 import { Portfolio } from "@/components/sections/Portfolio";
-import { Stats } from "@/components/sections/Stats";
-import { Testimonials } from "@/components/sections/Testimonials";
 import { CtaFooter } from "@/components/sections/CtaFooter";
 import { Reveal } from "@/components/Reveal";
 import workHeroImg from "@/assets/image copy 5.png";
@@ -39,7 +37,7 @@ function WorkPage() {
             Des réalisations dont nous sommes fiers.
           </h1>
           <p className="text-foreground/60 font-body font-light text-base md:text-lg max-w-2xl mx-auto mb-16">
-            Cliquez sur un projet pour découvrir le brief, la stack et les résultats.
+            Cliquez sur un projet pour découvrir le brief et la stack.
           </p>
 
           <div className="max-w-5xl mx-auto liquid-glass rounded-3xl overflow-hidden aspect-[21/9] mb-20 relative">
@@ -53,8 +51,6 @@ function WorkPage() {
         </Reveal>
       </div>
       <Portfolio showAll={true} />
-      <Reveal><Stats /></Reveal>
-      <Reveal><Testimonials /></Reveal>
       <Reveal><CtaFooter /></Reveal>
     </main>
   );

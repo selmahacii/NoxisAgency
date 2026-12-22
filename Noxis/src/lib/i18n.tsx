@@ -24,7 +24,7 @@ const dictionaries: Record<Lang, Dict> = {
 
     "portfolio.badge": "Réalisations",
     "portfolio.title": "Projets récents.",
-    "portfolio.subtitle": "Cliquez sur un projet pour explorer le brief, la stack et les résultats.",
+    "portfolio.subtitle": "Cliquez sur un projet pour explorer le brief et la stack.",
     "portfolio.challenge": "Le défi",
     "portfolio.shipped": "Ce qu'on a livré",
     "portfolio.gallery": "Galerie",
@@ -64,7 +64,7 @@ const dictionaries: Record<Lang, Dict> = {
 
     "portfolio.badge": "أعمالنا",
     "portfolio.title": "مشاريع حديثة.",
-    "portfolio.subtitle": "انقر على أي مشروع لاستكشاف الفكرة والتقنيات والنتائج.",
+    "portfolio.subtitle": "انقر على أي مشروع لاستكشاف الفكرة والتقنيات.",
     "portfolio.challenge": "التحدي",
     "portfolio.shipped": "ما قمنا بتسليمه",
     "portfolio.gallery": "المعرض",

@@ -4,6 +4,8 @@ import { Mail, MapPin, Send } from "lucide-react";
 import { Navbar } from "@/components/sections/Navbar";
 import { CtaFooter } from "@/components/sections/CtaFooter";
 import { Reveal } from "@/components/Reveal";
+import { SendLinks } from "@/components/SendLinks";
+import { contactLinks } from "@/lib/contact";
 import contactHeroImg from "@/assets/image copy 7.png";
 
 export const Route = createFileRoute("/contact")({
@@ -26,7 +28,7 @@ export const Route = createFileRoute("/contact")({
 });
 
 function ContactPage() {
-  const [sent, setSent] = useState(false);
+  const [links, setLinks] = useState<ReturnType<typeof contactLinks> | null>(null);
 
   return (
     <main className="bg-background text-foreground overflow-x-hidden min-h-screen">
@@ -60,8 +62,19 @@ function ContactPage() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                setSent(true);
+                const data = new FormData(e.currentTarget);
+                const value = (name: string) => String(data.get(name) ?? "");
+                setLinks(
+                  contactLinks("Demande de projet (site Noxis)", {
+                    Nom: value("name"),
+                    Entreprise: value("company"),
+                    Email: value("email"),
+                    Budget: value("budget"),
+                    Projet: value("message"),
+                  }),
+                );
               }}
+              onChange={() => setLinks(null)}
               className="liquid-glass rounded-3xl p-8 md:p-10 space-y-5"
             >
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -85,9 +98,10 @@ function ContactPage() {
                 type="submit"
                 className="bg-primary text-primary-foreground rounded-full px-6 py-3 inline-flex items-center gap-2 text-sm font-medium hover:opacity-90 transition"
               >
-                {sent ? "Merci — nous vous recontacterons" : "Envoyer le message"}
+                Préparer mon message
                 <Send className="h-4 w-4" />
               </button>
+              {links && <SendLinks links={links} />}
             </form>
           </Reveal>
 

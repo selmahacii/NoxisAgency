@@ -171,6 +171,8 @@ export interface Project {
   video?: string;
   onlyWorkPage?: boolean;
   isConcept?: boolean;
+  /** true seulement si le client est réel, a autorisé la citation et que les résultats sont mesurés. */
+  verified?: boolean;
 }
 
 export const projects: Project[] = [
@@ -657,11 +659,15 @@ function ProjectCard({ p, onClick }: { p: Project; onClick: () => void }) {
              <span className="text-[9px] uppercase tracking-widest text-foreground/30 font-body mb-1">Year</span>
              <span className="text-[10px] uppercase tracking-widest text-foreground/60 font-body">{p.year}</span>
            </div>
+           {p.verified && (
+           <>
            <div className="h-6 w-px bg-foreground/10" />
            <div className="flex flex-col">
              <span className="text-[9px] uppercase tracking-widest text-foreground/30 font-body mb-1">Client</span>
              <span className="text-[10px] uppercase tracking-widest text-foreground/60 font-body">{p.client}</span>
            </div>
+           </>
+           )}
         </div>
       </div>
         
@@ -873,7 +879,7 @@ export function Portfolio({ showAll = false }: { showAll?: boolean }) {
                     {/* Metadata Grid */}
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-8 border-b border-foreground/5 pb-16">
                       {[
-                        { l: t("portfolio.client"), v: active.client },
+                        ...(active.verified ? [{ l: t("portfolio.client"), v: active.client }] : []),
                         { l: t("portfolio.year"), v: active.year },
                         { l: t("portfolio.duration"), v: active.duration },
                         { l: t("portfolio.category"), v: active.category },
@@ -987,6 +993,7 @@ export function Portfolio({ showAll = false }: { showAll?: boolean }) {
                   {/* Right Column: Stats & Tech */}
                   <div className="space-y-16">
                     {/* Stats Grid */}
+                    {active.verified && (
                     <div className="space-y-8">
                       <h4 className="text-[10px] uppercase tracking-[0.4em] text-foreground/30 font-body font-bold">Performance</h4>
                       <div className="space-y-8">
@@ -1000,6 +1007,7 @@ export function Portfolio({ showAll = false }: { showAll?: boolean }) {
                         ))}
                       </div>
                     </div>
+                    )}
 
                     {/* Services & Stack */}
                     <div className="space-y-12">
