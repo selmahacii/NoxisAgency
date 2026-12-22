@@ -30,3 +30,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Sortie de compilation : Vercel la génère à chaque déploiement
+.vercel
