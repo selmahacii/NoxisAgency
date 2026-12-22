@@ -1,158 +1,98 @@
+import { useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Mail, MapPin, Send } from "lucide-react";
-import { Navbar } from "@/components/sections/Navbar";
-import { CtaFooter } from "@/components/sections/CtaFooter";
-import { Reveal } from "@/components/Reveal";
+import { Layout } from "@/components/site/Layout";
 import { SendLinks } from "@/components/SendLinks";
-import { contactLinks } from "@/lib/contact";
-import contactHeroImg from "@/assets/image copy 7.png";
+import { services, type ServiceId } from "@/content/services";
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_WHATSAPP, contactLinks } from "@/lib/contact";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/contact")({
   component: ContactPage,
+  validateSearch: (search: Record<string, unknown>): { service?: ServiceId } => {
+    const found = services.find((s) => s.id === search.service);
+    return found ? { service: found.id } : {};
+  },
   head: () => ({
     meta: [
-      { title: "Contact — Noxis Tech Agency" },
-      {
-        name: "description",
-        content:
-          "Parlez-nous de votre projet. Nous répondons sous 24h avec une vision claire.",
-      },
-      { property: "og:title", content: "Contact — Noxis Tech Agency" },
-      {
-        property: "og:description",
-        content: "Démarrez un projet avec nous. Réponse sous 24 heures.",
-      },
+      { title: "Contact | Noxis Studio" },
+      { name: "description", content: "Décrivez votre projet à Noxis Studio par WhatsApp ou par email." },
     ],
   }),
 });
 
-function ContactPage() {
-  const [links, setLinks] = useState<ReturnType<typeof contactLinks> | null>(null);
-
+function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <main className="bg-background text-foreground overflow-x-hidden min-h-screen">
-      <Navbar />
-      <div className="pt-32 pb-20 px-6 lg:px-16 max-w-6xl mx-auto">
-        <Reveal>
-          <div className="text-center mb-16">
-            <div className="liquid-glass inline-block rounded-full px-3.5 py-1 text-xs font-medium text-foreground font-body mb-6">
-              Contactez-nous
-            </div>
-            <h1 className="text-5xl md:text-7xl font-heading italic text-foreground tracking-tight leading-[0.9] mb-6">
-              Discutons de votre projet.
-            </h1>
-            <p className="text-foreground/60 font-body font-light text-base md:text-lg max-w-xl mx-auto mb-12">
-              Parlez-nous de votre idée. Nous revenons vers vous sous 24h avec une proposition claire.
-            </p>
-
-            <div className="max-w-4xl mx-auto liquid-glass rounded-3xl overflow-hidden aspect-[21/9] mb-8 relative">
-              <img 
-                src={contactHeroImg} 
-                alt="Contact Noxis" 
-                className="w-full h-full object-cover grayscale opacity-90 hover:grayscale-0 transition-all duration-1000"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent pointer-events-none" />
-            </div>
-          </div>
-        </Reveal>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <Reveal className="lg:col-span-2">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const data = new FormData(e.currentTarget);
-                const value = (name: string) => String(data.get(name) ?? "");
-                setLinks(
-                  contactLinks("Demande de projet (site Noxis)", {
-                    Nom: value("name"),
-                    Entreprise: value("company"),
-                    Email: value("email"),
-                    Budget: value("budget"),
-                    Projet: value("message"),
-                  }),
-                );
-              }}
-              onChange={() => setLinks(null)}
-              className="liquid-glass rounded-3xl p-8 md:p-10 space-y-5"
-            >
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <Field label="Nom" name="name" />
-                <Field label="Entreprise" name="company" />
-              </div>
-              <Field label="Email" name="email" type="email" required />
-              <Field label="Budget estimé" name="budget" placeholder="ex. 200.000 DZD – 1.000.000 DZD" />
-              <div>
-                <label className="block text-xs uppercase tracking-widest text-foreground/50 font-body mb-2">
-                  Détails du projet
-                </label>
-                <textarea
-                  name="message"
-                  rows={5}
-                  required
-                  className="w-full bg-foreground/5 border border-foreground/15 rounded-2xl px-4 py-3 text-foreground font-body text-sm focus:outline-none focus:border-foreground/40 transition resize-none"
-                />
-              </div>
-              <button
-                type="submit"
-                className="bg-primary text-primary-foreground rounded-full px-6 py-3 inline-flex items-center gap-2 text-sm font-medium hover:opacity-90 transition"
-              >
-                Préparer mon message
-                <Send className="h-4 w-4" />
-              </button>
-              {links && <SendLinks links={links} />}
-            </form>
-          </Reveal>
-
-          <Reveal delay={0.15} className="space-y-6">
-            <div className="liquid-glass rounded-2xl p-6">
-              <Mail className="h-5 w-5 text-foreground mb-3" />
-              <div className="text-xs uppercase tracking-widest text-foreground/40 font-body mb-1">Email</div>
-              <a href="mailto:selmaahacii@gmail.com" className="text-foreground font-body text-sm">selmaahacii@gmail.com</a>
-            </div>
-            <div className="liquid-glass rounded-2xl p-6">
-              <MapPin className="h-5 w-5 text-foreground mb-3" />
-              <div className="text-xs uppercase tracking-widest text-foreground/40 font-body mb-1">Téléphone</div>
-              <a href="tel:+213780125700" className="text-foreground font-body text-sm">+213 (0) 780 12 57 00</a>
-            </div>
-            <div className="liquid-glass rounded-2xl p-6">
-              <div className="text-xs uppercase tracking-widest text-foreground/40 font-body mb-1">Délai de réponse</div>
-              <div className="text-foreground font-body text-sm">Sous 24 heures</div>
-            </div>
-          </Reveal>
-        </div>
-      </div>
-      <Reveal><CtaFooter /></Reveal>
-    </main>
+    <label className="block">
+      <span className="mb-1.5 block font-medium">{label}</span>
+      {children}
+    </label>
   );
 }
 
-function Field({
-  label,
-  name,
-  type = "text",
-  placeholder,
-  required,
-}: {
-  label: string;
-  name: string;
-  type?: string;
-  placeholder?: string;
-  required?: boolean;
-}) {
+function ContactPage() {
+  const { tr } = useI18n();
+  const { service } = Route.useSearch();
+  const [links, setLinks] = useState<ReturnType<typeof contactLinks> | null>(null);
+
   return (
-    <div>
-      <label className="block text-xs uppercase tracking-widest text-foreground/50 font-body mb-2">
-        {label}
-      </label>
-      <input
-        type={type}
-        name={name}
-        placeholder={placeholder}
-        required={required}
-        className="w-full bg-foreground/5 border border-foreground/15 rounded-full px-4 py-3 text-foreground font-body text-sm focus:outline-none focus:border-foreground/40 transition"
-      />
-    </div>
+    <Layout>
+      <div className="wrap grid gap-12 pt-14 md:pt-20 lg:grid-cols-[2fr_3fr]">
+        <div>
+          <h1 className="display text-4xl md:text-6xl">{tr({ fr: "Parlons de votre projet", ar: "لنتحدث عن مشروعكم" })}</h1>
+          <p className="mt-4 text-lg text-muted-foreground">
+            {tr({ fr: "Quelques lignes suffisent. Vous pouvez aussi nous appeler directement.", ar: "تكفي بضعة أسطر. يمكنكم أيضاً الاتصال بنا مباشرة." })}
+          </p>
+          <div className="mt-8 flex flex-col items-start gap-3 text-lg">
+            <a href={`https://wa.me/${CONTACT_WHATSAPP}`} className="text-primary underline underline-offset-4">WhatsApp</a>
+            <a href={`tel:+${CONTACT_WHATSAPP}`} dir="ltr" className="text-primary underline underline-offset-4">{CONTACT_PHONE}</a>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="break-all text-primary underline underline-offset-4">{CONTACT_EMAIL}</a>
+          </div>
+        </div>
+
+        <form
+          className="space-y-5 rounded-2xl border border-border bg-card p-6 md:p-8"
+          onChange={() => setLinks(null)}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            const value = (name: string) => String(data.get(name) ?? "");
+            setLinks(
+              contactLinks("Demande de projet (site Noxis)", {
+                Service: services.find((s) => s.id === value("service"))?.name.fr ?? "",
+                Nom: value("name"),
+                Entreprise: value("company"),
+                Téléphone: value("phone"),
+                Projet: value("message"),
+              }),
+            );
+          }}
+        >
+          <Field label={tr({ fr: "Votre besoin", ar: "حاجتكم" })}>
+            <select key={service ?? ""} name="service" defaultValue={service ?? ""} className="field">
+              <option value="">{tr({ fr: "Je ne sais pas encore", ar: "لم أحدد بعد" })}</option>
+              {services.map((s) => (
+                <option key={s.id} value={s.id}>{`${tr(s.need)} (${tr(s.name)})`}</option>
+              ))}
+            </select>
+          </Field>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label={tr({ fr: "Votre nom", ar: "الاسم" })}>
+              <input name="name" required autoComplete="name" className="field" />
+            </Field>
+            <Field label={tr({ fr: "Entreprise", ar: "المؤسسة" })}>
+              <input name="company" autoComplete="organization" className="field" />
+            </Field>
+          </div>
+          <Field label={tr({ fr: "Téléphone (facultatif)", ar: "الهاتف (اختياري)" })}>
+            <input name="phone" type="tel" autoComplete="tel" dir="ltr" className="field" />
+          </Field>
+          <Field label={tr({ fr: "Votre projet", ar: "مشروعكم" })}>
+            <textarea name="message" required rows={5} className="field" />
+          </Field>
+          <button type="submit" className="btn">{tr({ fr: "Préparer mon message", ar: "تحضير الرسالة" })}</button>
+          {links && <SendLinks links={links} />}
+        </form>
+      </div>
+    </Layout>
   );
 }

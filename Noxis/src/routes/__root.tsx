@@ -1,28 +1,16 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
-import { I18nProvider } from "@/lib/i18n";
-import { ProjectPlanner } from "@/components/ProjectPlanner";
-import { useState, useEffect } from "react";
+import { I18nProvider, useI18n } from "@/lib/i18n";
 
 import appCss from "../styles.css?url";
 import logoIcon from "@/assets/noxis-logo.png";
 
-function NotFoundComponent() {
+function NotFound() {
+  const { tr } = useI18n();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
+    <div className="grid min-h-screen place-items-center p-6 text-center">
+      <div>
+        <h1 className="display text-4xl">{tr({ fr: "Cette page n’existe pas", ar: "هذه الصفحة غير موجودة" })}</h1>
+        <Link to="/" className="btn mt-6">{tr({ fr: "Retour à l’accueil", ar: "العودة إلى الرئيسية" })}</Link>
       </div>
     </div>
   );
@@ -34,57 +22,32 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Noxis Studio" },
-      { name: "description", content: "High-end Digital Studio & Creative Agency" },
-      { name: "author", content: "Noxis" },
       { property: "og:title", content: "Noxis Studio" },
-      { property: "og:description", content: "High-end Digital Studio & Creative Agency" },
+      { property: "og:description", content: "Sites et logiciels sur mesure, conçus à Alger." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@NoxisStudio" },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-      {
-        rel: "icon",
-        href: logoIcon,
-      },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" },
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: logoIcon },
     ],
   }),
   shellComponent: RootShell,
-  component: RootComponent,
-  notFoundComponent: NotFoundComponent,
+  component: () => <Outlet />,
+  notFoundComponent: NotFound,
 });
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="fr">
       <head>
         <HeadContent />
       </head>
       <body>
-        {children}
+        <I18nProvider>{children}</I18nProvider>
         <Scripts />
       </body>
     </html>
-  );
-}
-
-function RootComponent() {
-  const [isPlannerOpen, setIsPlannerOpen] = useState(false);
-
-  useEffect(() => {
-    const handleToggle = () => setIsPlannerOpen(true);
-    window.addEventListener("open-planner", handleToggle);
-    return () => window.removeEventListener("open-planner", handleToggle);
-  }, []);
-
-  return (
-    <I18nProvider>
-      <Outlet />
-      <ProjectPlanner isOpen={isPlannerOpen} onClose={() => setIsPlannerOpen(false)} />
-    </I18nProvider>
   );
 }

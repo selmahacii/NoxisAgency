@@ -1,64 +1,63 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Navbar } from "@/components/sections/Navbar";
-import { Services } from "@/components/sections/Services";
-import { FeaturesChess } from "@/components/sections/FeaturesChess";
-import { CtaFooter } from "@/components/sections/CtaFooter";
-import { Reveal } from "@/components/Reveal";
-import techLayersImg from "@/assets/tech_layers.png";
-import { motion } from "motion/react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Check } from "lucide-react";
+import { Layout } from "@/components/site/Layout";
+import { CallToAction, Process } from "@/components/site/Sections";
+import { services } from "@/content/services";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/services")({
   component: ServicesPage,
   head: () => ({
     meta: [
-      { title: "Services — Studio Tech Agency" },
-      {
-        name: "description",
-        content:
-          "Websites, web apps, mobile apps, custom software, AI, and cloud — full-stack delivery from a senior team.",
-      },
-      { property: "og:title", content: "Services — Studio Tech Agency" },
-      {
-        property: "og:description",
-        content: "Full-stack delivery: websites, web apps, mobile, custom software, AI, cloud.",
-      },
+      { title: "Services | Noxis Studio" },
+      { name: "description", content: "Site vitrine, e-commerce, solution BTP et ERP sur mesure : ce que chaque service comprend." },
     ],
   }),
 });
 
 function ServicesPage() {
+  const { tr } = useI18n();
   return (
-    <main className="bg-background text-foreground overflow-x-hidden">
-      <Navbar />
-      <div className="pt-32 pb-24 px-6 lg:px-16 max-w-7xl mx-auto flex flex-col items-center text-center">
-        <Reveal>
-          <div className="liquid-glass inline-block rounded-full px-3.5 py-1 text-xs font-medium text-foreground font-body mb-6">
-            What we do
+    <Layout>
+      <section className="wrap pt-14 md:pt-20">
+        <h1 className="display max-w-3xl text-4xl md:text-6xl">
+          {tr({ fr: "Quatre services, chacun pour un besoin précis.", ar: "أربع خدمات، لكل واحدة حاجة محددة." })}
+        </h1>
+      </section>
+
+      {services.map((service) => (
+        <section key={service.id} id={service.id} className="wrap section grid scroll-mt-24 items-center gap-8 lg:grid-cols-2 lg:gap-14">
+          <div>
+            <p className="font-medium text-primary">{tr(service.need)}</p>
+            <h2 className="h2 mt-2">{tr(service.name)}</h2>
+            <p className="mt-4 text-lg text-muted-foreground">{tr(service.summary)}</p>
+            <ul className="mt-6 space-y-2">
+              {service.includes.map((line) => (
+                <li key={line.fr} className="flex gap-3">
+                  <Check className="mt-1 size-4 shrink-0 text-primary" />
+                  {tr(line)}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6">
+              <span className="font-medium">{tr({ fr: "Pour : ", ar: "موجّه إلى: " })}</span>
+              {tr(service.forWho)}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link to="/contact" search={{ service: service.id }} className="btn">
+                {tr({ fr: "Parler de mon projet", ar: "تحدّثوا معنا عن مشروعكم" })}
+              </Link>
+              <Link to="/work" search={{ service: service.id }} className="btn-ghost">
+                {tr({ fr: "Voir les projets", ar: "عرض المشاريع" })}
+              </Link>
+            </div>
           </div>
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-heading italic text-foreground tracking-tight leading-[0.9] mb-8 max-w-4xl">
-            Une seule équipe. Chaque couche de la tech.
-          </h1>
-          <p className="text-foreground/60 font-body font-light text-base md:text-lg max-w-2xl mx-auto mb-16">
-            Every engagement combines strategy, design, and engineering — so your roadmap
-            never waits on a handoff.
-          </p>
-          
-          <div className="relative w-full max-w-3xl aspect-[16/9] mb-12">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 1.2, ease: "easeOut" }}
-              className="w-full h-full rounded-[40px] overflow-hidden liquid-glass border border-foreground/5 shadow-2xl"
-            >
-              <img src={techLayersImg} alt="Tech Layers" className="w-full h-full object-cover" />
-            </motion.div>
-            <div className="absolute -inset-10 bg-primary/5 blur-[100px] rounded-full -z-10" />
-          </div>
-        </Reveal>
-      </div>
-      <Reveal><Services /></Reveal>
-      <Reveal><FeaturesChess /></Reveal>
-      <Reveal><CtaFooter /></Reveal>
-    </main>
+          <img src={service.image} alt="" loading="lazy" className="aspect-[16/10] w-full rounded-2xl border border-border object-cover object-top" />
+        </section>
+      ))}
+
+      <Process />
+      <CallToAction />
+    </Layout>
   );
 }

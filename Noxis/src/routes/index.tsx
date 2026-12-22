@@ -1,45 +1,56 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Navbar } from "@/components/sections/Navbar";
-import { Hero } from "@/components/sections/Hero";
-import { StartSection } from "@/components/sections/StartSection";
-import { Services } from "@/components/sections/Services";
-import { FeaturesChess } from "@/components/sections/FeaturesChess";
-import { FeaturesGrid } from "@/components/sections/FeaturesGrid";
-import { CtaFooter } from "@/components/sections/CtaFooter";
-import { Portfolio } from "@/components/sections/Portfolio";
-import { Reveal } from "@/components/Reveal";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Layout } from "@/components/site/Layout";
+import { NeedPicker } from "@/components/site/NeedPicker";
+import { ProjectCard } from "@/components/site/ProjectCard";
+import { CallToAction, Faq, Process } from "@/components/site/Sections";
+import { projects } from "@/content/projects";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
-  component: Index,
+  component: Home,
   head: () => ({
     meta: [
-      { title: "Noxis — Tech Agency Building Software, Apps & Platforms" },
-      {
-        name: "description",
-        content:
-          "Noxis is a senior tech agency designing and engineering websites, web apps, mobile apps, and custom software. Strategy, design, and engineering under one roof.",
-      },
-      { property: "og:title", content: "Noxis — Tech Agency" },
-      {
-        property: "og:description",
-        content:
-          "Websites, web apps, mobile, and bespoke platforms. Senior teams shipping production-grade software.",
-      },
+      { title: "Noxis Studio : sites, e-commerce, BTP et ERP sur mesure à Alger" },
+      { name: "description", content: "Noxis Studio conçoit à Alger des sites vitrines, des boutiques en ligne, des solutions BTP et des ERP sur mesure." },
     ],
   }),
 });
 
-function Index() {
+const featured = ["residences", "boutique-mobilier", "suivi-chantier", "stock-commandes", "boutique-beaute", "studio-pilates"];
+
+function Home() {
+  const { tr } = useI18n();
   return (
-    <main className="bg-background text-foreground w-full overflow-clip">
-      <Navbar />
-      <Hero />
-      <Reveal><Services /></Reveal>
-      <Portfolio />
-      <Reveal><StartSection /></Reveal>
-      <Reveal><FeaturesChess /></Reveal>
-      <Reveal><FeaturesGrid /></Reveal>
-      <Reveal><CtaFooter /></Reveal>
-    </main>
+    <Layout>
+      <section className="wrap pt-14 md:pt-24">
+        <h1 className="display max-w-4xl text-4xl sm:text-5xl lg:text-7xl">
+          {tr({ fr: "Des sites et des logiciels faits pour votre façon de travailler.", ar: "مواقع وبرمجيات مصمّمة حسب طريقة عملكم." })}
+        </h1>
+        <p className="mt-6 max-w-xl text-lg text-muted-foreground">
+          {tr({ fr: "Noxis Studio est à Alger. Choisissez votre besoin pour voir ce que nous pouvons construire.", ar: "نوكسيس ستوديو في الجزائر العاصمة. اختاروا حاجتكم لتروا ما يمكننا بناؤه." })}
+        </p>
+        <div className="mt-10 md:mt-14">
+          <NeedPicker />
+        </div>
+      </section>
+
+      <section className="wrap section">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="h2">{tr({ fr: "Projets", ar: "المشاريع" })}</h2>
+          <Link to="/work" className="font-medium text-primary underline underline-offset-4">
+            {tr({ fr: "Voir tous les projets", ar: "كل المشاريع" })}
+          </Link>
+        </div>
+        <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {featured.map((slug) => (
+            <ProjectCard key={slug} project={projects.find((p) => p.slug === slug)!} />
+          ))}
+        </div>
+      </section>
+
+      <Process />
+      <Faq />
+      <CallToAction />
+    </Layout>
   );
 }
