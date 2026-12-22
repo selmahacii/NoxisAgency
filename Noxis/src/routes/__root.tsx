@@ -2,7 +2,7 @@ import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/r
 import { I18nProvider, useI18n } from "@/lib/i18n";
 
 import appCss from "../styles.css?url";
-import logoIcon from "@/assets/noxis-logo.png";
+import logoIcon from "@/assets/site/icon.png";
 
 function NotFound() {
   const { tr } = useI18n();
@@ -28,7 +28,7 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Montserrat:wght@400..800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: logoIcon },
     ],

@@ -24,7 +24,7 @@ export function Process() {
       <ol className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((step, i) => (
           <li key={step.title.fr} className="border-t-2 border-foreground pt-4">
-            <span className="text-primary font-bold">{i + 1}</span>
+            <span className="font-bold">{i + 1}</span>
             <h3 className="display mt-2 text-xl">{tr(step.title)}</h3>
             <p className="mt-2 text-muted-foreground">{tr(step.text)}</p>
           </li>

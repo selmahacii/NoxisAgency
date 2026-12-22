@@ -2,7 +2,6 @@ import { useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { Layout } from "@/components/site/Layout";
-import { ConceptTag } from "@/components/site/ProjectCard";
 import { projects, type Project } from "@/content/projects";
 import { serviceById } from "@/content/services";
 import { useI18n } from "@/lib/i18n";
@@ -39,10 +38,8 @@ function ProjectView({ project }: { project: Project }) {
       <Link to="/work" className="text-primary underline underline-offset-4">
         {tr({ fr: "Tous les projets", ar: "كل المشاريع" })}
       </Link>
-      <div className="mt-6 flex flex-wrap items-center gap-4">
-        <h1 className="display text-4xl md:text-6xl">{tr(project.title)}</h1>
-        <ConceptTag />
-      </div>
+      <p className="mt-6 font-medium text-muted-foreground">{tr(service.name)}</p>
+      <h1 className="display mt-1 text-3xl sm:text-4xl md:text-6xl">{tr(project.title)}</h1>
       <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{tr(project.summary)}</p>
 
       <img src={project.images[image]} alt={tr(project.title)} className="appear mt-10 aspect-[16/10] w-full rounded-2xl border border-border object-cover object-top" key={image} />
@@ -61,22 +58,29 @@ function ProjectView({ project }: { project: Project }) {
         ))}
       </div>
 
-      <div className="mt-14 grid gap-10 md:grid-cols-2">
-        <div>
-          <h2 className="display text-2xl">{tr({ fr: "Le besoin", ar: "الحاجة" })}</h2>
-          <p className="mt-3 text-muted-foreground">{tr(project.need)}</p>
+      <p className="mt-3 text-sm text-muted-foreground">{tr({ fr: "Visuels d’illustration.", ar: "صور توضيحية." })}</p>
+
+      <div className="mt-14 grid gap-10 lg:grid-cols-3">
+        <div className="border-t-2 border-foreground pt-4">
+          <h2 className="display text-2xl">{tr({ fr: "Le problème", ar: "المشكلة" })}</h2>
+          <p className="mt-3 text-lg">{tr(project.problem)}</p>
         </div>
-        <div>
-          <h2 className="display text-2xl">{tr({ fr: "Ce que l’on prévoit", ar: "ما نقترحه" })}</h2>
-          <ul className="mt-3 space-y-2">
-            {project.features.map((feature) => (
-              <li key={feature.fr} className="flex gap-3">
-                <Check className="mt-1 size-4 shrink-0 text-primary" />
-                {tr(feature)}
-              </li>
-            ))}
-          </ul>
-        </div>
+        {[
+          { title: { fr: "La solution", ar: "الحل" }, items: project.features },
+          { title: { fr: "Ce que ça apporte", ar: "القيمة المضافة" }, items: project.value },
+        ].map((column) => (
+          <div key={column.title.fr} className="border-t-2 border-foreground pt-4">
+            <h2 className="display text-2xl">{tr(column.title)}</h2>
+            <ul className="mt-3 space-y-2">
+              {column.items.map((item) => (
+                <li key={item.fr} className="flex gap-3">
+                  <Check className="mt-1 size-4 shrink-0" />
+                  {tr(item)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
 
       <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-8">

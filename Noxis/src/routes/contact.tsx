@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
+import { Social } from "@/components/site/Social";
 import { SendLinks } from "@/components/SendLinks";
 import { services, type ServiceId } from "@/content/services";
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_WHATSAPP, contactLinks } from "@/lib/contact";
@@ -47,6 +48,8 @@ function ContactPage() {
             <a href={`tel:+${CONTACT_WHATSAPP}`} dir="ltr" className="text-primary underline underline-offset-4">{CONTACT_PHONE}</a>
             <a href={`mailto:${CONTACT_EMAIL}`} className="break-all text-primary underline underline-offset-4">{CONTACT_EMAIL}</a>
           </div>
+          <p className="mt-8 mb-3 font-medium">{tr({ fr: "Suivez-nous", ar: "تابعونا" })}</p>
+          <Social labels />
         </div>
 
         <form

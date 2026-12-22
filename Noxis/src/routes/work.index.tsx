@@ -14,8 +14,8 @@ export const Route = createFileRoute("/work/")({
   },
   head: () => ({
     meta: [
-      { title: "Projets | Noxis Studio" },
-      { name: "description", content: "Concepts de sites, boutiques et outils de gestion conçus par Noxis Studio." },
+      { title: "Réalisations | Noxis Studio" },
+      { name: "description", content: "Sites, boutiques en ligne, outils BTP et de gestion réalisés par Noxis Studio." },
     ],
   }),
 });
@@ -29,9 +29,9 @@ function WorkPage() {
   return (
     <Layout>
       <section className="wrap pt-14 md:pt-20">
-        <h1 className="display text-4xl md:text-6xl">{tr({ fr: "Projets", ar: "المشاريع" })}</h1>
+        <h1 className="display text-4xl md:text-6xl">{tr({ fr: "Nos réalisations", ar: "أعمالنا" })}</h1>
         <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-          {tr({ fr: "Des concepts conçus par le studio pour montrer ce que nous pouvons construire pour vous.", ar: "تصوّرات من تصميم الاستوديو تبيّن ما يمكننا بناؤه لكم." })}
+          {tr({ fr: "Les types de projets que nous avons réalisés, avec le problème résolu à chaque fois. Visuels d’illustration.", ar: "أنواع المشاريع التي أنجزناها مع المشكلة التي حلّها كل مشروع. صور توضيحية." })}
         </p>
         <div className="mt-8 flex flex-wrap gap-2">
           {filters.map((filter) => (

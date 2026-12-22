@@ -3,11 +3,12 @@ import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_WHATSAPP } from "@/lib/contact";
+import { Social } from "@/components/site/Social";
 import logo from "@/assets/site/logo.png";
 
 const nav = [
   { to: "/services", label: { fr: "Services", ar: "خدماتنا" } },
-  { to: "/work", label: { fr: "Projets", ar: "المشاريع" } },
+  { to: "/work", label: { fr: "Réalisations", ar: "أعمالنا" } },
   { to: "/contact", label: { fr: "Contact", ar: "اتصل بنا" } },
 ] as const;
 
@@ -31,10 +32,13 @@ export function Layout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-border bg-background">
         <div className="wrap flex h-18 items-center justify-between gap-4">
           <Link to="/" onClick={() => setOpen(false)} aria-label="Noxis Studio">
-            <img src={logo} alt="Noxis Studio" className="h-9 w-auto" />
+            <img src={logo} alt="Noxis Studio" className="h-11 w-auto" />
           </Link>
           <nav className="hidden items-center gap-8 md:flex">{links}</nav>
           <div className="flex items-center gap-2">
+            <div className="hidden lg:block">
+              <Social />
+            </div>
             <button
               type="button"
               onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
@@ -61,9 +65,14 @@ export function Layout({ children }: { children: ReactNode }) {
 
       <footer className="mt-24 bg-foreground text-background">
         <div className="wrap grid gap-10 py-14 md:grid-cols-[2fr_1fr_1fr]">
-          <p className="display max-w-md text-2xl">
-            {tr({ fr: "Sites et logiciels sur mesure, conçus à Alger.", ar: "مواقع وبرمجيات حسب الطلب، من الجزائر العاصمة." })}
-          </p>
+          <div>
+            <p className="display max-w-md text-2xl">
+              {tr({ fr: "Sites et logiciels sur mesure, conçus à Alger.", ar: "مواقع وبرمجيات حسب الطلب، من الجزائر العاصمة." })}
+            </p>
+            <div className="mt-6">
+              <Social labels />
+            </div>
+          </div>
           <nav className="flex flex-col gap-2">
             {nav.map((item) => (
               <Link key={item.to} to={item.to} className="hover:underline">

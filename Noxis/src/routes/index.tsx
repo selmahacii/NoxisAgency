@@ -3,6 +3,7 @@ import { Layout } from "@/components/site/Layout";
 import { NeedPicker } from "@/components/site/NeedPicker";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { CallToAction, Faq, Process } from "@/components/site/Sections";
+import { Showcase } from "@/components/site/Showcase";
 import { projects } from "@/content/projects";
 import { useI18n } from "@/lib/i18n";
 
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/")({
   }),
 });
 
-const featured = ["residences", "boutique-mobilier", "suivi-chantier", "stock-commandes", "boutique-beaute", "studio-pilates"];
+const featured = ["budget-chantier", "planning-materiel", "boutique-mobilier", "boutique-beaute", "epicerie-terroir", "stock-commandes"];
 
 function Home() {
   const { tr } = useI18n();
@@ -34,11 +35,13 @@ function Home() {
         </div>
       </section>
 
+      <Showcase />
+
       <section className="wrap section">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="h2">{tr({ fr: "Projets", ar: "المشاريع" })}</h2>
+          <h2 className="h2">{tr({ fr: "Autres réalisations", ar: "أعمال أخرى" })}</h2>
           <Link to="/work" className="font-medium text-primary underline underline-offset-4">
-            {tr({ fr: "Voir tous les projets", ar: "كل المشاريع" })}
+            {tr({ fr: "Voir toutes les réalisations", ar: "كل الأعمال" })}
           </Link>
         </div>
         <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">

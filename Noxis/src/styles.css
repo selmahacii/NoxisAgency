@@ -28,32 +28,32 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --font-heading: "Archivo", "IBM Plex Sans Arabic", sans-serif;
-  --font-body: "Archivo", "IBM Plex Sans Arabic", sans-serif;
+  --font-heading: "Montserrat", "IBM Plex Sans Arabic", sans-serif;
+  --font-body: "Montserrat", "IBM Plex Sans Arabic", sans-serif;
   --font-sans: var(--font-body);
 }
 
 :root {
   --radius: 16px;
-  --background: #f4f5f2;
-  --foreground: #14171a;
-  --card: #ffffff;
-  --card-foreground: #14171a;
-  --popover: #ffffff;
-  --popover-foreground: #14171a;
-  --primary: #1f3fd6;
-  --primary-foreground: #ffffff;
-  --secondary: #e9ebe6;
-  --secondary-foreground: #14171a;
-  --muted: #e9ebe6;
-  --muted-foreground: #565c62;
-  --accent: #e5e9fb;
-  --accent-foreground: #14171a;
+  --background: #f8f4eb;
+  --foreground: #2e3136;
+  --card: #fffdf8;
+  --card-foreground: #2e3136;
+  --popover: #fffdf8;
+  --popover-foreground: #2e3136;
+  --primary: #2e3136;
+  --primary-foreground: #f8f4eb;
+  --secondary: #eee8da;
+  --secondary-foreground: #2e3136;
+  --muted: #eee8da;
+  --muted-foreground: #5c5f63;
+  --accent: #eee8da;
+  --accent-foreground: #2e3136;
   --destructive: #c0271b;
   --destructive-foreground: #ffffff;
-  --border: #d9dcd6;
-  --input: #c4c8c1;
-  --ring: #1f3fd6;
+  --border: #ded7c7;
+  --input: #c6bea9;
+  --ring: #2e3136;
 }
 
 @layer base {
@@ -85,8 +85,7 @@
     padding-top: clamp(4rem, 9vw, 7rem);
   }
   .display {
-    font-stretch: 118%;
-    font-weight: 700;
+        font-weight: 700;
     line-height: 1.12;
     letter-spacing: -0.015em;
     text-wrap: balance;
@@ -96,8 +95,7 @@
     line-height: 1.4;
   }
   .h2 {
-    font-stretch: 118%;
-    font-weight: 700;
+        font-weight: 700;
     font-size: clamp(1.75rem, 4vw, 2.75rem);
     line-height: 1.15;
     text-wrap: balance;
@@ -123,8 +121,8 @@
   }
   .btn:hover,
   .btn-ghost:hover {
-    filter: brightness(1.15);
     text-decoration: underline;
+    text-underline-offset: 3px;
   }
   .field {
     width: 100%;
