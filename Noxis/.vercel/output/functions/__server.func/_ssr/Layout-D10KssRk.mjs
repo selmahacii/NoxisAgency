@@ -1,6 +1,6 @@
 import { r as reactExports, j as jsxRuntimeExports } from "../_libs/react.mjs";
 import { L as Link } from "../_libs/tanstack__react-router.mjs";
-import { u as useI18n } from "./router-2L2znJ6Y.mjs";
+import { u as useI18n } from "./router-Ccz7LFmo.mjs";
 import { X, M as Menu, I as Instagram, L as Linkedin } from "../_libs/lucide-react.mjs";
 const CONTACT_EMAIL = "selmaahacii@gmail.com";
 const CONTACT_WHATSAPP = "213780125700";

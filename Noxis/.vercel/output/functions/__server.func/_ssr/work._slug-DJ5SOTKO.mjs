@@ -1,7 +1,7 @@
 import { j as jsxRuntimeExports, r as reactExports } from "../_libs/react.mjs";
 import { L as Link } from "../_libs/tanstack__react-router.mjs";
-import { L as Layout } from "./Layout-DPSoqZgC.mjs";
-import { c as Route, p as projects, u as useI18n, a as serviceById } from "./router-2L2znJ6Y.mjs";
+import { L as Layout } from "./Layout-D10KssRk.mjs";
+import { c as Route, p as projects, u as useI18n, a as serviceById } from "./router-Ccz7LFmo.mjs";
 import { C as Check } from "../_libs/lucide-react.mjs";
 import "../_libs/tanstack__router-core.mjs";
 import "../_libs/tanstack__history.mjs";

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assise, gestion de chantiers BTP | Concept Noxis Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f2;--card:#fff;--ink:#1b2220;--mute:#66706c;--line:#dde1de;--side:#1d2825;--sideink:#c3cdc9;--acc:#0f6b52;--accsoft:#e3f0eb;--red:#b42318;--redsoft:#fbe9e7;--amb:#8a5a00;--ambsoft:#fdf0cf;--blue:#2a5d9f;--f:'IBM Plex Sans',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:clip}
+body{font:13.5px/1.45 var(--f);background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.app{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:var(--sideink);padding:16px 10px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px}
+aside b{color:var(--card);font-size:19px;padding:0 10px 16px}
+aside a{color:inherit;text-decoration:none;padding:9px 10px;border-radius:4px;display:flex;justify-content:space-between}
+aside a[aria-current]{background:var(--acc);color:var(--card)}
+aside small{margin-top:auto;padding:0 10px;opacity:.7}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border-bottom:1px solid var(--line);padding:12px 22px}
+h1{font-size:18px;font-weight:600}
+h2{font-size:14px;font-weight:600;margin-bottom:10px}
+main{padding:18px 22px 40px;display:grid;gap:14px;align-content:start;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi span{color:var(--mute);display:block}
+.kpi strong{font-size:22px;font-weight:600;display:block;margin:2px 0}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;font-weight:500;color:var(--mute);border-bottom:1px solid var(--line);padding:6px 10px}
+td{padding:7px 10px;border-bottom:1px solid var(--line)}
+.r{text-align:right}
+tr.grp td{background:var(--bg);font-weight:600}
+tr.click{cursor:pointer}
+tr.click:hover td,tr.sel td{background:var(--accsoft)}
+.tag{display:inline-block;padding:1px 8px;border-radius:3px;background:var(--bg);font-weight:500}
+.ok{background:var(--accsoft);color:var(--acc)}.warn{background:var(--ambsoft);color:var(--amb)}.bad{background:var(--redsoft);color:var(--red)}
+.neg{color:var(--red)}.pos{color:var(--acc)}.mute{color:var(--mute)}
+.bar{height:6px;width:90px;background:var(--line);display:inline-block;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:6px 12px;cursor:pointer;min-height:32px}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--card)}
+input,select,textarea{border:1px solid var(--line);border-radius:4px;background:var(--card);padding:5px 8px}
+input[type=number]{width:74px;text-align:right}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.alerts li{list-style:none;padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+svg text{font:11px var(--f);fill:var(--mute)}
+.days button{width:30px;height:28px;border:1px solid var(--line);background:var(--card);cursor:pointer;border-radius:3px}
+.days button.p{background:var(--accsoft);color:var(--acc);font-weight:600}.days button.h{background:var(--ambsoft);color:var(--amb)}
+.days button.a{background:var(--redsoft);color:var(--red)}
+.pin{cursor:pointer}.pin text{fill:var(--card);font-weight:600}
+dl{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:6px 20px}dd{text-align:right}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px}aside b{padding:8px 10px}aside small{display:none}aside a{white-space:nowrap;gap:8px}main,.top{padding-inline:12px}}
+@media print{aside,.top,.noprint{display:none}.app{display:block}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside id="nav"></aside>
+<div style="min-width:0">
+  <div class="top"><h1 id="title"></h1><div class="row"><label for="site">Chantier</label><select id="site"></select><span class="mute">Situation au 24/12/2026</span><button class="btn" id="reset">Réinitialiser la démo</button></div></div>
+  <main id="view"></main>
+</div>
+</div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const nf=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
+const DA=n=>nf.format(Math.round(n))+' DA', M=n=>(n/1e6).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' M DA';
+const pct=n=>Math.round(n*100)+' %', sum=(a,f)=>a.reduce((t,x)=>t+f(x),0), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const TODAY=new Date(2026,11,24), DAY=864e5;
+const date=(start,d)=>new Date(start.getTime()+d*DAY), fd=d=>d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'});
+
+const SITES=[
+ {id:'nakhil',name:'Résidence Les Palmiers, 48 logements',city:'Chéraga',start:new Date(2026,2,1),k:1,slip:12,cost:1.04},
+ {id:'ecole',name:'Groupe scolaire 12 classes',city:'Blida',start:new Date(2026,4,3),k:.46,slip:0,cost:.98},
+ {id:'hangar',name:'Hangar logistique 4 200 m²',city:'Rouiba',start:new Date(2026,6,5),k:.32,slip:5,cost:1.01}];
+/* id, tâche, durée prévue (j), prédécesseurs */
+const TASKS=[
+ ['inst','Installation de chantier',20,[]],['terr','Terrassements',35,['inst']],['fond','Fondations et longrines',55,['terr']],
+ ['str','Structure béton armé',150,['fond']],['mac','Maçonnerie et cloisons',90,['str'],-70],['eta','Étanchéité terrasse',30,['str']],
+ ['res','Plomberie et électricité',100,['mac'],-60],['end','Enduits et revêtements',95,['res'],-55],['men','Menuiseries',60,['mac'],-20],['vrd','VRD et réception',45,['end','men','eta']]];
+/* tâche, désignation, unité, quantité, prix unitaire, part matériaux, part main-d'œuvre */
+const DQE=[
+ ['inst','Clôture, base vie et branchements','ens',1,4200000,.45,.3],
+ ['terr','Déblais en masse et évacuation','m³',6800,950,.1,.15],['terr','Remblais compactés','m³',2100,1100,.4,.2],
+ ['fond','Béton de propreté','m³',120,11500,.65,.2],['fond','Béton armé pour semelles','m³',640,48000,.62,.24],
+ ['str','Béton armé poteaux et poutres','m³',1150,56000,.6,.27],['str','Plancher à corps creux','m²',5400,6200,.58,.3],
+ ['mac','Maçonnerie double cloison','m²',7200,3100,.52,.4],['eta','Étanchéité multicouche','m²',1150,4200,.6,.3],
+ ['res','Plomberie sanitaire par logement','u',48,310000,.66,.26],['res','Électricité par logement','u',48,265000,.6,.32],
+ ['end','Enduit intérieur et extérieur','m²',17500,1150,.4,.52],['end','Carrelage et faïence','m²',5600,3800,.62,.32],
+ ['men','Menuiserie aluminium et bois','u',620,38000,.75,.15],['vrd','Voirie, réseaux et abords','ens',1,14500000,.5,.25]];
+const SUPPLIERS=['Matériaux du Sahel','Comptoir de la Mitidja','Est Fournitures'];
+const WORKERS=[['Karim B.','Chef d’équipe',4200],['Sofiane M.','Coffreur',3300],['Nabil H.','Ferrailleur',3300],['Yacine A.','Maçon',3000],['Réda T.','Maçon',3000],['Walid K.','Manœuvre',2200],['Mourad S.','Grutier',3800],['Hamza D.','Électricien',3400]];
+const ENGINS=[['Grue à tour 45 m','GT-01',212,250,6500],['Pelle hydraulique','PH-02',486,500,5200],['Centrale à béton','CB-01',140,300,4100],['Camion benne 10 m³','CM-04',298,300,3600],['Chargeuse','CH-03',91,250,4400]];
+
+const fresh=()=>({site:'nakhil',prog:{},sit:'Brouillon',pay:{},orders:[
+ {id:'DA-118',art:'Ciment CPJ 42,5',qty:120,unit:'t',prices:[19800,19200,20400],need:'05/01/27',st:'À valider'},
+ {id:'DA-119',art:'Acier HA 12',qty:18,unit:'t',prices:[142000,146500,139800],need:'12/01/27',st:'À valider'},
+ {id:'DA-117',art:'Brique creuse 10 trous',qty:14000,unit:'u',prices:[38,41,39],need:'28/12/26',st:'Commandée',sup:0}],
+ stock:[['Ciment CPJ 42,5','t',34,60],['Acier HA 12','t',9,12],['Brique creuse 10 trous','u',8600,6000],['Sable concassé 0/3','m³',95,80],['Carrelage 45×45','m²',410,500]],
+ reserves:[{n:1,x:120,y:80,t:'Fissure en tête de cloison, chambre 2',lot:'Maçonnerie',st:'Ouverte'},{n:2,x:390,y:70,t:'Réservation d’évacuation mal placée',lot:'Plomberie',st:'Ouverte'},{n:3,x:300,y:215,t:'Aplomb du poteau C4 à reprendre',lot:'Structure',st:'En cours'},{n:4,x:520,y:200,t:'Relevé d’étanchéité incomplet',lot:'Étanchéité',st:'Levée'}],
+ journal:[{d:'23/12/26',w:'Pluie le matin',n:31,t:'Coulage interrompu à 10 h. Ferraillage du plancher bloc B.',i:''},{d:'22/12/26',w:'Ensoleillé',n:34,t:'Maçonnerie niveaux 2 et 3, bloc A.',i:'Garde-corps provisoire manquant au niveau 3, posé à 14 h.'}]});
+let S;try{S=JSON.parse(localStorage.getItem('assise'))||fresh()}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem('assise',JSON.stringify(S))}catch(e){}};
+
+/* Planning : passe avant puis passe arrière (chemin critique) */
+function cpm(site,actual){
+ const elapsed=(TODAY-site.start)/DAY, T={}, f=Math.sqrt(site.k);
+ TASKS.forEach(([id,name,dur,pre,lag=0])=>{let d=Math.max(8,Math.round(dur*(site.k<1?f+.15:1)));if(actual&&id==='str')d+=site.slip;
+  const es=Math.max(0,...pre.map(p=>T[p].ef+Math.round(lag*(site.k<1?f:1))));T[id]={id,name,pre,dur:d,es,ef:es+d}});
+ const end=Math.max(...Object.values(T).map(t=>t.ef));
+ [...TASKS].reverse().forEach(([id])=>{const t=T[id];const succ=TASKS.filter(x=>x[3].includes(id));
+  t.lf=succ.length?Math.min(...succ.map(x=>T[x[0]].ls-Math.round((x[4]||0)*(site.k<1?f:1)))):end;t.ls=t.lf-t.dur;t.float=t.ls-t.es});
+ return {T,end,elapsed};
+}
+/* Tout est calculé à partir des mêmes lignes : budget, avancement, coût */
+function model(id){
+ const site=SITES.find(s=>s.id===id), base=cpm(site,false), now=cpm(site,true);
+ const lines=DQE.map(([task,label,unit,q,pu,mat,mo],i)=>{const qty=q===1?1:Math.round(q*site.k), price=q===1?Math.round(pu*site.k):pu, amount=qty*price;
+  const t=now.T[task], auto=clamp((now.elapsed-t.es)/t.dur,0,1), key=id+':'+task, done=S.prog[key]??Math.round(auto*20)/20;
+  const ds=amount*.82, real=ds*done*(task==='str'?site.cost+.03:task==='end'?.97:site.cost);
+  return {i,task,label,unit,qty,price,amount,mat,mo,eng:1-mat-mo,done,real,ds}});
+ const tasks=Object.values(now.T).map(t=>{const l=lines.filter(x=>x.task===t.id), bac=sum(l,x=>x.amount), done=sum(l,x=>x.done*x.amount)/bac, b=base.T[t.id];
+  return {...t,base:b,bac,done,real:sum(l,x=>x.real),pv:bac*clamp((base.elapsed-b.es)/b.dur,0,1)}});
+ const bac=sum(tasks,t=>t.bac), ev=sum(tasks,t=>t.bac*t.done), pv=sum(tasks,t=>t.pv), ds=sum(lines,l=>l.ds);
+ const evc=sum(lines,l=>l.ds*l.done), ac=sum(lines,l=>l.real), cpi=ac?evc/ac:1, spi=pv?ev/pv:1, eac=ds/cpi;
+ return {site,base,now,lines,tasks,bac,ev,pv,ds,ac,cpi,spi,eac,margin:bac-eac,late:now.end-base.end,adv:ev/bac,plan:pv/bac};
+}
+const tone=(v,a,b)=>v>=a?'ok':v>=b?'warn':'bad';
+const bar=v=>`<span class="bar"><i style="width:${v*100}%"></i></span>${pct(v)}`;
+const kpi=(l,v,s,c='')=>`<div class="card kpi"><span>${l}</span><strong class="${c}">${v}</strong><small class="mute">${s}</small></div>`;
+const table=(head,rows)=>`<div class="scroll"><table><thead><tr>${head.map(h=>`<th class="${h[0]==='>'?'r':''}">${h.replace('>','')}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+
+/* Courbe en S : prévu (planning initial) et réalisé */
+function scurve(m){
+ const W=680,H=210,end=Math.max(m.base.end,m.now.end);
+ const at=(plan,d)=>sum(m.tasks,t=>{const x=plan?t.base:t;return t.bac*clamp((d-x.es)/x.dur,0,1)})/m.bac;
+ const X=d=>40+d/end*(W-52), Y=v=>H-24-v*(H-40);
+ const path=(plan,to,k=1)=>Array.from({length:61},(_,i)=>{const d=to*i/60;return (i?'L':'M')+X(d).toFixed(1)+' '+Y(at(plan,d)*k).toFixed(1)}).join('');
+ const k=at(false,m.now.elapsed)?m.adv/at(false,m.now.elapsed):1;
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Avancement prévu ${pct(m.plan)}, réalisé ${pct(m.adv)}">${[0,.25,.5,.75,1].map(v=>`<line x1="40" x2="${W-12}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="0" y="${Y(v)+4}">${v*100} %</text>`).join('')}
+ <path d="${path(true,m.base.end)}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="${path(false,m.now.elapsed,k)}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>
+ <line x1="${X(m.now.elapsed)}" x2="${X(m.now.elapsed)}" y1="14" y2="${H-24}" stroke="var(--red)"/><text x="${X(m.now.elapsed)+4}" y="22">aujourd’hui</text>
+ <text x="40" y="${H-6}">${fd(m.site.start)}</text><text x="${W-64}" y="${H-6}">${fd(date(m.site.start,end))}</text></svg>
+ <div class="row mute">Trait plein : réalisé. Pointillé : prévu au marché.</div>`;
+}
+
+const PAGES={
+ 'vue':['Vue d’ensemble',m=>{
+  const low=S.stock.filter(s=>s[2]<s[3]), alerts=[];
+  if(m.late>0)alerts.push(['bad',`Fin prévue le ${fd(date(m.site.start,m.now.end))}, soit ${m.late} jours après le délai.`,'planning']);
+  if(m.cpi<1)alerts.push(['warn',`Coût à terminaison au-dessus du déboursé prévu de ${M(m.eac-m.ds)}.`,'budget']);
+  low.forEach(s=>alerts.push(['warn',`Stock bas : ${s[0]}, ${nf.format(s[2])} ${s[1]} pour un seuil de ${nf.format(s[3])}.`,'achats']));
+  const n=S.reserves.filter(r=>r.st!=='Levée').length;if(n)alerts.push(['warn',`${n} réserves restent à lever.`,'reserves']);
+  return `<div class="kpis">${kpi('Avancement physique',pct(m.adv),'prévu à ce jour : '+pct(m.plan),m.adv<m.plan-.02?'neg':'')}${kpi('Montant du marché',M(m.bac),'hors taxes')}${kpi('Indice de délai (SPI)',m.spi.toFixed(2),'1,00 = dans les temps',m.spi<.97?'neg':'pos')}${kpi('Indice de coût (CPI)',m.cpi.toFixed(2),'1,00 = dans le budget',m.cpi<.98?'neg':'pos')}${kpi('Marge à terminaison',M(m.margin),pct(m.margin/m.bac)+' du marché')}</div>
+  <div class="two"><div class="card"><h2>Courbe d’avancement</h2>${scurve(m)}</div><div class="card alerts"><h2>À traiter</h2><ul>${alerts.map(a=>`<li><span class="tag ${a[0]}">${a[0]==='bad'?'Retard':'Alerte'}</span><a href="#${a[2]}" style="color:inherit">${a[1]}</a></li>`).join('')||'<li>Rien à signaler.</li>'}</ul></div></div>
+  <div class="card"><h2>Tous les chantiers</h2>${table(['Chantier','Ville','Avancement','>Marché','>SPI','>CPI','Fin prévue'],SITES.map(s=>{const x=model(s.id);return `<tr class="click ${s.id===S.site?'sel':''}" data-site="${s.id}"><td>${s.name}</td><td>${s.city}</td><td>${bar(x.adv)}</td><td class="r">${M(x.bac)}</td><td class="r"><span class="tag ${tone(x.spi,.98,.92)}">${x.spi.toFixed(2)}</span></td><td class="r"><span class="tag ${tone(x.cpi,.99,.95)}">${x.cpi.toFixed(2)}</span></td><td>${fd(date(s.start,x.now.end))}${x.late>0?` <span class="neg">+${x.late} j</span>`:''}</td></tr>`}).join(''))}</div>`}],
+
+ 'planning':['Planning et chemin critique',m=>{
+  const L=200,W=980,rh=30,end=Math.max(m.base.end,m.now.end),X=d=>L+d/end*(W-L-12),H=m.tasks.length*rh+34;
+  const months=[];for(let d=new Date(m.site.start.getFullYear(),m.site.start.getMonth()+1,1);(d-m.site.start)/DAY<end;d=new Date(d.getFullYear(),d.getMonth()+1,1))months.push(d);
+  const gantt=`<svg viewBox="0 0 ${W} ${H}" style="min-width:760px;width:100%" role="img" aria-label="Diagramme de Gantt">${months.map(d=>{const x=X((d-m.site.start)/DAY);return `<line x1="${x}" x2="${x}" y1="20" y2="${H}" stroke="var(--line)"/><text x="${x+3}" y="14">${d.toLocaleDateString('fr-FR',{month:'short'})}${d.getMonth()?'':' '+d.getFullYear()}</text>`}).join('')}
+  ${m.tasks.map((t,i)=>{const y=28+i*rh,c=t.float<=0?'var(--red)':'var(--acc)';return `<text x="0" y="${y+12}" style="fill:var(--ink)">${t.name}</text><rect x="${X(t.base.es)}" y="${y+17}" width="${X(t.base.ef)-X(t.base.es)}" height="4" fill="var(--line)"/><rect x="${X(t.es)}" y="${y+3}" width="${X(t.ef)-X(t.es)}" height="12" fill="none" stroke="${c}"/><rect x="${X(t.es)}" y="${y+3}" width="${(X(t.ef)-X(t.es))*t.done}" height="12" fill="${c}"/>`}).join('')}
+  <line x1="${X(m.now.elapsed)}" x2="${X(m.now.elapsed)}" y1="20" y2="${H}" stroke="var(--ink)" stroke-dasharray="3 3"/></svg>`;
+  return `<div class="kpis">${kpi('Fin contractuelle',fd(date(m.site.start,m.base.end)),m.base.end+' jours')}${kpi('Fin prévue',fd(date(m.site.start,m.now.end)),m.late>0?m.late+' jours de retard':'dans le délai',m.late>0?'neg':'pos')}${kpi('Pénalités estimées',DA(Math.min(Math.max(m.late,0)*m.bac/3000,m.bac*.1)),'1/3000 du marché par jour, plafond 10 %')}${kpi('Tâches critiques',m.tasks.filter(t=>t.float<=0&&t.done<1).length,'en cours ou à venir, sans marge')}</div>
+  <div class="card"><h2>Diagramme de Gantt</h2><div class="scroll">${gantt}</div><p class="mute">Rouge : chemin critique. Remplissage : avancement réel. Barre grise : planning initial.</p></div>
+  <div class="card"><h2>Avancement par tâche (saisie)</h2>${table(['Tâche','Début','Fin','>Durée','>Marge','Avancement (%)'],m.tasks.map(t=>`<tr><td>${t.name}</td><td>${fd(date(m.site.start,t.es))}</td><td>${fd(date(m.site.start,t.ef))}</td><td class="r">${t.dur} j</td><td class="r">${t.done>=1?'<span class="tag ok">terminée</span>':t.float<=0?'<span class="tag bad">critique</span>':t.float+' j'}</td><td><input type="number" min="0" max="100" step="5" value="${Math.round(t.done*100)}" data-prog="${t.id}" aria-label="Avancement ${t.name}"></td></tr>`).join(''))}</div>`}],
+
+ 'budget':['Métré et budget',m=>`<div class="kpis">${kpi('Montant vendu',M(m.bac),'devis quantitatif et estimatif')}${kpi('Déboursé prévu',M(m.ds),'coût direct visé')}${kpi('Dépensé à ce jour',M(m.ac),'pour '+pct(m.adv)+' d’avancement')}${kpi('Déboursé à terminaison',M(m.eac),'projection au rythme actuel',m.eac>m.ds?'neg':'pos')}</div>
+  <div class="card"><h2>Détail par ligne</h2>${table(['Désignation','Unité','>Quantité','>Prix unitaire','>Montant HT','Avancement','>Dépensé','>Écart'],m.tasks.map(t=>`<tr class="grp"><td colspan="4">${t.name}</td><td class="r">${DA(t.bac)}</td><td>${bar(t.done)}</td><td class="r">${DA(t.real)}</td><td></td></tr>`+m.lines.filter(l=>l.task===t.id).map(l=>{const gap=l.ds*l.done-l.real;return `<tr class="click" data-line="${l.i}" tabindex="0"><td>${l.label}</td><td>${l.unit}</td><td class="r">${nf.format(l.qty)}</td><td class="r">${nf.format(l.price)}</td><td class="r">${DA(l.amount)}</td><td>${bar(l.done)}</td><td class="r">${DA(l.real)}</td><td class="r ${gap<-1?'neg':gap>1?'pos':''}">${l.done?DA(gap):''}</td></tr>`+(S.line===l.i?`<tr><td colspan="8"><b>Sous-détail du prix unitaire</b> : matériaux ${DA(l.price*.82*l.mat)}, main-d’œuvre ${DA(l.price*.82*l.mo)}, matériel ${DA(l.price*.82*l.eng)}, frais et marge ${DA(l.price*.18)}.</td></tr>`:'')}).join('')).join(''))}</div>`],
+
+ 'situations':['Situations de travaux',m=>{
+  const rows=m.lines.filter(l=>l.done>0).map(l=>{const t=m.now.T[l.task], prev=Math.min(l.done,Math.round(clamp((m.now.elapsed-30-t.es)/t.dur,0,1)*20)/20);return {...l,prev,month:(l.done-prev)*l.amount}});
+  const ht=sum(rows,r=>r.month), rg=ht*.05, av=ht*.1, net=ht-rg-av, tva=net*.19, next={Brouillon:'Envoyer au maître d’œuvre',Envoyée:'Enregistrer le visa',Visée:'Marquer comme payée'}[S.sit];
+  return `<div class="two"><div class="card"><div class="row" style="justify-content:space-between"><h2>Situation n° 10, décembre 2026</h2><span class="tag ${S.sit==='Payée'?'ok':'warn'}">${S.sit}</span></div>${table(['Désignation','>Marché HT','>Cumul antérieur','>Cumul actuel','>Ce mois HT'],rows.map(r=>`<tr><td>${r.label}</td><td class="r">${DA(r.amount)}</td><td class="r">${pct(r.prev)}</td><td class="r">${pct(r.done)}</td><td class="r">${DA(r.month)}</td></tr>`).join(''))}</div>
+  <div class="card"><h2>Décompte du mois</h2><dl><dt>Travaux du mois HT</dt><dd>${DA(ht)}</dd><dt>Retenue de garantie 5 %</dt><dd>− ${DA(rg)}</dd><dt>Remboursement d’avance 10 %</dt><dd>− ${DA(av)}</dd><dt>Net HT</dt><dd>${DA(net)}</dd><dt>TVA 19 %</dt><dd>${DA(tva)}</dd><dt><b>Net à payer TTC</b></dt><dd><b>${DA(net+tva)}</b></dd></dl><div class="row noprint" style="margin-top:14px">${next?`<button class="btn main" data-act="sit">${next}</button>`:''}<button class="btn" data-act="print">Imprimer</button></div><p class="mute" style="margin-top:10px">Les cumuls suivent l’avancement saisi dans le planning.</p></div></div>`}],
+
+ 'achats':['Achats et stocks',m=>`<div class="card"><h2>Demandes d’achat</h2>${table(['N°','Article','>Quantité','Besoin',...SUPPLIERS.map(s=>'>'+s),'État',''],S.orders.map((o,i)=>{const best=o.prices.indexOf(Math.min(...o.prices)),sup=o.sup??best;return `<tr><td>${o.id}</td><td>${o.art}</td><td class="r">${nf.format(o.qty)} ${o.unit}</td><td>${o.need}</td>${o.prices.map((p,j)=>`<td class="r">${j===best?`<span class="tag ok">${nf.format(p)}</span>`:nf.format(p)}</td>`).join('')}<td><span class="tag ${o.st==='Reçue'?'ok':'warn'}">${o.st}</span></td><td>${o.st==='À valider'?`<button class="btn main" data-order="${i}">Commander ${M(o.qty*o.prices[sup])}</button>`:o.st==='Commandée'?`<button class="btn" data-order="${i}">Réceptionner</button>`:''}</td></tr>`}).join(''))}<p class="mute">Prix unitaires en DA. La meilleure offre est surlignée.</p></div>
+  <div class="card"><h2>Stock sur chantier</h2>${table(['Article','>En stock','>Seuil','État',''],S.stock.map((s,i)=>`<tr><td>${s[0]}</td><td class="r">${nf.format(s[2])} ${s[1]}</td><td class="r">${nf.format(s[3])} ${s[1]}</td><td><span class="tag ${s[2]<s[3]?'bad':'ok'}">${s[2]<s[3]?'Sous le seuil':'Suffisant'}</span></td><td>${s[2]<s[3]&&!S.orders.some(o=>o.art===s[0]&&o.st!=='Reçue')?`<button class="btn" data-ask="${i}">Créer une demande</button>`:''}</td></tr>`).join(''))}</div>`],
+
+ 'equipes':['Pointage et matériel',m=>{
+  const days=['Sam','Dim','Lun','Mar','Mer','Jeu'],mark=(w,d)=>S.pay[w+'-'+d]??(d===3&&w===5?'a':d===4&&w<3?'h':'p'),val={p:1,h:1.25,a:0},txt={p:'P',h:'+2',a:'A'};
+  const cost=w=>sum(days,(_,d)=>0)+days.reduce((t,_,d)=>t+val[mark(w,d)]*WORKERS[w][2],0);
+  return `<div class="card"><h2>Pointage, semaine du 19 au 24 décembre</h2>${table(['Ouvrier','Poste','>Jour',...days,'>Coût semaine'],WORKERS.map((w,i)=>`<tr><td>${w[0]}</td><td>${w[1]}</td><td class="r">${nf.format(w[2])}</td>${days.map((_,d)=>`<td class="days"><button class="${mark(i,d)}" data-pay="${i}-${d}" aria-label="${w[0]} ${days[d]}">${txt[mark(i,d)]}</button></td>`).join('')}<td class="r">${DA(cost(i))}</td></tr>`).join('')+`<tr class="grp"><td colspan="9">Total équipe</td><td class="r">${DA(sum(WORKERS.map((_,i)=>i),cost))}</td></tr>`)}<p class="mute">Cliquez une case : présent, heures supplémentaires, absent.</p></div>
+  <div class="card"><h2>Engins</h2>${table(['Engin','Code','>Heures depuis révision','Prochaine révision','>Coût horaire','État'],ENGINS.map(e=>{const r=e[2]/e[3];return `<tr><td>${e[0]}</td><td>${e[1]}</td><td class="r">${e[2]} h</td><td>${bar(Math.min(r,1))}</td><td class="r">${DA(e[4])}</td><td><span class="tag ${r>.97?'bad':r>.8?'warn':'ok'}">${r>.97?'Révision à planifier':r>.8?'Bientôt':'Disponible'}</span></td></tr>`}).join(''))}</div>`}],
+
+ 'reserves':['Réserves sur plan',m=>{
+  const col={Ouverte:'var(--red)','En cours':'var(--amb)',Levée:'var(--acc)'};
+  const rooms=[[20,20,180,120,'Séjour A'],[200,20,120,120,'Chambre 1'],[320,20,120,120,'Cuisine'],[440,20,160,120,'Séjour B'],[20,180,150,100,'Chambre 2'],[170,180,200,100,'Cage d’escalier'],[370,180,230,100,'Terrasse']];
+  return `<div class="two"><div class="card"><h2>Bloc A, niveau 3</h2><div class="scroll"><svg id="plan" viewBox="0 0 620 300" style="min-width:520px;width:100%;cursor:crosshair">${rooms.map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><text x="${r[0]+10}" y="${r[1]+20}">${r[4]}</text>`).join('')}<text x="20" y="164">Couloir</text>${S.reserves.map(r=>`<g class="pin" data-pin="${r.n}"><circle cx="${r.x}" cy="${r.y}" r="11" fill="${col[r.st]}"/><text x="${r.x}" y="${r.y+4}" text-anchor="middle" style="fill:#fff">${r.n}</text></g>`).join('')}</svg></div><p class="mute">Cliquez sur le plan pour placer une réserve. Cliquez une pastille pour changer son état.</p></div>
+  <div class="card"><h2>Liste</h2><ul class="alerts">${S.reserves.map(r=>`<li><button class="tag ${r.st==='Levée'?'ok':r.st==='En cours'?'warn':'bad'}" data-pin="${r.n}" style="border:0;cursor:pointer">${r.n}. ${r.st}</button><span>${r.t.replace(/</g,'&lt;')}<br><small class="mute">${r.lot}</small></span></li>`).join('')}</ul></div></div>`}],
+
+ 'journal':['Journal de chantier',m=>`<form class="card row" id="day"><h2 style="width:100%;margin:0">Rapport du 24/12/26</h2><select name="w" aria-label="Météo"><option>Ensoleillé</option><option>Nuageux</option><option>Pluie</option><option>Vent fort</option></select><label>Effectif <input type="number" name="n" value="32" min="0"></label><input name="t" required placeholder="Travaux réalisés" aria-label="Travaux réalisés" style="flex:1;min-width:220px"><input name="i" placeholder="Incident ou sécurité (facultatif)" aria-label="Incident" style="flex:1;min-width:220px"><button class="btn main">Enregistrer</button></form>
+  <div class="card"><h2>Historique</h2>${table(['Date','Météo','>Effectif','Travaux','Sécurité'],S.journal.map(j=>`<tr><td>${j.d}</td><td>${j.w}</td><td class="r">${j.n}</td><td style="white-space:normal">${j.t.replace(/</g,'&lt;')}</td><td style="white-space:normal">${j.i?`<span class="tag warn">${j.i.replace(/</g,'&lt;')}</span>`:'<span class="mute">Aucun incident</span>'}</td></tr>`).join(''))}</div>`]
+};
+
+function render(){
+ const page=PAGES[location.hash.slice(1)]?location.hash.slice(1):'vue', m=model(S.site);
+ const count={achats:S.orders.filter(o=>o.st==='À valider').length,reserves:S.reserves.filter(r=>r.st!=='Levée').length};
+ $('#nav').innerHTML='<b>Assise</b>'+Object.entries(PAGES).map(([k,v])=>`<a href="#${k}" ${k===page?'aria-current="page"':''}><span>${v[0].split(' et ')[0]}</span>${count[k]?`<span>${count[k]}</span>`:''}</a>`).join('')+'<small>Concept Noxis Studio. Données fictives.</small>';
+ $('#title').textContent=PAGES[page][0];
+ $('#site').innerHTML=SITES.map(s=>`<option value="${s.id}" ${s.id===S.site?'selected':''}>${s.name}</option>`).join('');
+ $('#view').innerHTML=(['achats','equipes','reserves','journal'].includes(page)&&S.site!=='nakhil'?'<p class="mute">Dans cette démonstration, le suivi quotidien est celui de la résidence de Chéraga.</p>':'')+PAGES[page][1](m);
+}
+const commit=()=>{save();const y=scrollY;render();scrollTo(0,y)};
+$('#site').onchange=e=>{S.site=e.target.value;commit()};
+$('#reset').onclick=()=>{S=fresh();commit()};
+$('#view').addEventListener('change',e=>{const k=e.target.dataset.prog;if(k){S.prog[S.site+':'+k]=clamp(+e.target.value||0,0,100)/100;commit()}});
+$('#view').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);S.journal.unshift({d:'24/12/26',w:f.get('w'),n:+f.get('n'),t:f.get('t'),i:f.get('i')});commit()});
+$('#view').addEventListener('click',e=>{
+ const el=e.target.closest('[data-site],[data-line],[data-act],[data-order],[data-ask],[data-pay],[data-pin]'), svg=e.target.closest('#plan');
+ if(!el){if(svg){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());const t=prompt('Décrivez la réserve :');if(t){S.reserves.push({n:S.reserves.length+1,x:Math.round(p.x),y:Math.round(p.y),t,lot:'À affecter',st:'Ouverte'});commit()}}return}
+ const d=el.dataset;
+ if(d.site)S.site=d.site;
+ if(d.line)S.line=S.line===+d.line?null:+d.line;
+ if(d.act==='print')return print();
+ if(d.act==='sit')S.sit={Brouillon:'Envoyée',Envoyée:'Visée',Visée:'Payée'}[S.sit];
+ if(d.order){const o=S.orders[d.order];if(o.st==='À valider'){o.sup=o.prices.indexOf(Math.min(...o.prices));o.st='Commandée'}else{o.st='Reçue';const s=S.stock.find(s=>s[0]===o.art);if(s)s[2]+=o.qty}}
+ if(d.ask){const s=S.stock[d.ask],ref={'Carrelage 45×45':[1450,1390,1520],'Ciment CPJ 42,5':[19800,19200,20400],'Acier HA 12':[142000,146500,139800]}[s[0]]||[100,104,98];S.orders.unshift({id:'DA-'+(120+S.orders.length-3),art:s[0],unit:s[1],qty:Math.ceil(s[3]*1.5-s[2]),prices:ref,need:'10/01/27',st:'À valider'})}
+ if(d.pay){const [w,day]=d.pay.split('-').map(Number),cur=S.pay[d.pay]??(day===3&&w===5?'a':day===4&&w<3?'h':'p');S.pay[d.pay]={p:'h',h:'a',a:'p'}[cur]}
+ if(d.pin){const r=S.reserves.find(r=>r.n===+d.pin);r.st={Ouverte:'En cours','En cours':'Levée',Levée:'Ouverte'}[r.st]}
+ commit()});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+render();
+</script>
+</body>
+</html>

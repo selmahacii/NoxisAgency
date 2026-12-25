@@ -80,7 +80,7 @@ function RootShell({ children }) {
     ] })
   ] });
 }
-const $$splitComponentImporter$4 = () => import("./services-BRtY0Svt.mjs");
+const $$splitComponentImporter$4 = () => import("./services-D9mqVwag.mjs");
 const Route$4 = createFileRoute("/services")({
   component: lazyRouteComponent($$splitComponentImporter$4, "component"),
   head: () => ({
@@ -163,7 +163,7 @@ const services = [
   }
 ];
 const serviceById = (id) => services.find((s) => s.id === id);
-const $$splitComponentImporter$3 = () => import("./contact-DReLyf29.mjs");
+const $$splitComponentImporter$3 = () => import("./contact-C--cczDp.mjs");
 const Route$3 = createFileRoute("/contact")({
   component: lazyRouteComponent($$splitComponentImporter$3, "component"),
   validateSearch: (search) => {
@@ -181,7 +181,7 @@ const Route$3 = createFileRoute("/contact")({
     }]
   })
 });
-const $$splitComponentImporter$2 = () => import("./index-Br9PaEJy.mjs");
+const $$splitComponentImporter$2 = () => import("./index-CLIBYute.mjs");
 const Route$2 = createFileRoute("/")({
   component: lazyRouteComponent($$splitComponentImporter$2, "component"),
   head: () => ({
@@ -193,7 +193,7 @@ const Route$2 = createFileRoute("/")({
     }]
   })
 });
-const $$splitComponentImporter$1 = () => import("./work.index-DfeO0gxI.mjs");
+const $$splitComponentImporter$1 = () => import("./work.index-odFEow9G.mjs");
 const Route$1 = createFileRoute("/work/")({
   component: lazyRouteComponent($$splitComponentImporter$1, "component"),
   validateSearch: (search) => {
@@ -217,6 +217,9 @@ const elhuyam3 = "/assets/elhuyam3-XB1BhrSE.webp";
 const azconfort1 = "/assets/azconfort1-B6yAUF7h.webp";
 const azconfort2 = "/assets/azconfort2-BKyXHQXd.webp";
 const azconfort3 = "/assets/azconfort3-CBQQbyK9.webp";
+const assise1 = "/assets/assise1-p22RQp9T.webp";
+const assise2 = "/assets/assise2-SwAjSvlA.webp";
+const assise3 = "/assets/assise3-Cwt3wtVa.webp";
 const teinte1 = "/assets/teinte1-znWYQ201.webp";
 const teinte2 = "/assets/teinte2-BrOfSV3A.webp";
 const teinte3 = "/assets/teinte3-Vbtp1hf1.webp";
@@ -288,6 +291,25 @@ const projects = [
     ],
     images: [azconfort1, azconfort2, azconfort3],
     site: "https://azconfort.azghub.com"
+  },
+  {
+    slug: "assise",
+    service: "btp",
+    title: { fr: "Assise, gestion de chantiers", ar: "Assise، تسيير الورشات" },
+    summary: { fr: "Planning, budget, situations de travaux, achats et réserves dans un seul outil.", ar: "الجدول الزمني والميزانية ووضعيات الأشغال والمشتريات والتحفظات في أداة واحدة." },
+    problem: { fr: "Le planning, le budget et la facturation sont tenus dans des fichiers séparés et se contredisent.", ar: "الجدول والميزانية والفوترة في ملفات منفصلة ومتناقضة." },
+    features: [
+      { fr: "Gantt avec chemin critique et pénalités de retard", ar: "مخطط غانت مع المسار الحرج وغرامات التأخير" },
+      { fr: "Métré, budget et situations de travaux", ar: "الكشف الكمي والميزانية ووضعيات الأشغال" },
+      { fr: "Achats, pointage, réserves sur plan et journal", ar: "المشتريات والحضور والتحفظات على المخطط ويومية الورشة" }
+    ],
+    value: [
+      { fr: "L’avancement saisi met à jour planning, budget et décompte", ar: "إدخال التقدم يحدّث الجدول والميزانية والكشف" },
+      { fr: "Les retards et les dépassements sont visibles tôt", ar: "التأخر وتجاوز الميزانية يظهران مبكرا" },
+      { fr: "Plusieurs chantiers suivis depuis un seul écran", ar: "متابعة عدة ورشات من شاشة واحدة" }
+    ],
+    images: [assise1, assise2, assise3],
+    demo: "/demos/assise/index.html"
   },
   {
     slug: "teinte",
@@ -563,7 +585,7 @@ const projects = [
     images: [epicerie1, epicerie2]
   }
 ];
-const $$splitComponentImporter = () => import("./work._slug-BXu2GhtZ.mjs");
+const $$splitComponentImporter = () => import("./work._slug-DJ5SOTKO.mjs");
 const Route = createFileRoute("/work/$slug")({
   component: lazyRouteComponent($$splitComponentImporter, "component"),
   loader: ({

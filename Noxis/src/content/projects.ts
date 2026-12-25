@@ -5,6 +5,9 @@ import elhuyam3 from "@/assets/site/elhuyam3.webp";
 import azconfort1 from "@/assets/site/azconfort1.webp";
 import azconfort2 from "@/assets/site/azconfort2.webp";
 import azconfort3 from "@/assets/site/azconfort3.webp";
+import assise1 from "@/assets/site/assise1.webp";
+import assise2 from "@/assets/site/assise2.webp";
+import assise3 from "@/assets/site/assise3.webp";
 import teinte1 from "@/assets/site/teinte1.webp";
 import teinte2 from "@/assets/site/teinte2.webp";
 import teinte3 from "@/assets/site/teinte3.webp";
@@ -106,6 +109,25 @@ export const projects: Project[] = [
     ],
     images: [azconfort1, azconfort2, azconfort3],
     site: "https://azconfort.azghub.com",
+  },
+  {
+    slug: "assise",
+    service: "btp",
+    title: { fr: "Assise, gestion de chantiers", ar: "Assise، تسيير الورشات" },
+    summary: { fr: "Planning, budget, situations de travaux, achats et réserves dans un seul outil.", ar: "الجدول الزمني والميزانية ووضعيات الأشغال والمشتريات والتحفظات في أداة واحدة." },
+    problem: { fr: "Le planning, le budget et la facturation sont tenus dans des fichiers séparés et se contredisent.", ar: "الجدول والميزانية والفوترة في ملفات منفصلة ومتناقضة." },
+    features: [
+      { fr: "Gantt avec chemin critique et pénalités de retard", ar: "مخطط غانت مع المسار الحرج وغرامات التأخير" },
+      { fr: "Métré, budget et situations de travaux", ar: "الكشف الكمي والميزانية ووضعيات الأشغال" },
+      { fr: "Achats, pointage, réserves sur plan et journal", ar: "المشتريات والحضور والتحفظات على المخطط ويومية الورشة" },
+    ],
+    value: [
+      { fr: "L’avancement saisi met à jour planning, budget et décompte", ar: "إدخال التقدم يحدّث الجدول والميزانية والكشف" },
+      { fr: "Les retards et les dépassements sont visibles tôt", ar: "التأخر وتجاوز الميزانية يظهران مبكرا" },
+      { fr: "Plusieurs chantiers suivis depuis un seul écran", ar: "متابعة عدة ورشات من شاشة واحدة" },
+    ],
+    images: [assise1, assise2, assise3],
+    demo: "/demos/assise/index.html",
   },
   {
     slug: "teinte",
