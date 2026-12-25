@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { Layout } from "@/components/site/Layout";
+import { Reveal } from "@/components/site/Motion";
 import { CallToAction, Process } from "@/components/site/Sections";
 import { services } from "@/content/services";
 import { useI18n } from "@/lib/i18n";
@@ -26,7 +27,8 @@ function ServicesPage() {
       </section>
 
       {services.map((service) => (
-        <section key={service.id} id={service.id} className="wrap section grid scroll-mt-24 items-center gap-8 lg:grid-cols-2 lg:gap-14">
+        <section key={service.id} id={service.id} className="wrap section scroll-mt-24">
+          <Reveal className="grid items-center gap-8 rounded-[2rem] border border-border bg-card p-6 md:p-10 lg:grid-cols-2 lg:gap-14">
           <div>
             <p className="font-medium text-primary">{tr(service.need)}</p>
             <h2 className="h2 mt-2">{tr(service.name)}</h2>
@@ -53,6 +55,7 @@ function ServicesPage() {
             </div>
           </div>
           <img src={service.image} alt="" loading="lazy" className="aspect-[16/10] w-full rounded-2xl border border-border object-cover object-top" />
+          </Reveal>
         </section>
       ))}
 

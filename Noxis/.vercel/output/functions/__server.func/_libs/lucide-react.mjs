@@ -75,6 +75,11 @@ const createLucideIcon = (iconName, iconNode) => {
   Component.displayName = toPascalCase(iconName);
   return Component;
 };
+const __iconNode$6 = [
+  ["path", { d: "M7 7h10v10", key: "1tivn9" }],
+  ["path", { d: "M7 17 17 7", key: "1vkiza" }]
+];
+const ArrowUpRight = createLucideIcon("arrow-up-right", __iconNode$6);
 const __iconNode$5 = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
 const Check = createLucideIcon("check", __iconNode$5);
 const __iconNode$4 = [
@@ -112,6 +117,7 @@ const __iconNode = [
 ];
 const X = createLucideIcon("x", __iconNode);
 export {
+  ArrowUpRight as A,
   Check as C,
   Instagram as I,
   Linkedin as L,

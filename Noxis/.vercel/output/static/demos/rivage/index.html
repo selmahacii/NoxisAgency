@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rivage — maisons face à la mer | Concept Noxis Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0d1418;--paper:#eef1ee;--fog:#ffffffe6;--rule:#ffffff40;--d:'Instrument Serif',Georgia,serif;--b:'Instrument Sans',system-ui,sans-serif;--veil:linear-gradient(180deg,#0009 0,#0000 24%,#0008 55%,#000d 100%)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:clip}
+body{font:16px/1.55 var(--b);background:var(--night);color:var(--paper)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
+.stage{height:100svh;min-height:600px;position:relative;overflow:hidden}
+.bg{position:absolute;inset:0}
+.bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage::after{content:"";position:absolute;inset:0;background:var(--veil)}
+nav,.info,.strip{position:absolute;left:4vw;right:4vw;z-index:2}
+nav{top:22px;display:flex;justify-content:space-between;align-items:center}
+.logo{font:34px/1 var(--d)}
+.pill{border:1px solid var(--rule);border-radius:99px;padding:11px 20px;backdrop-filter:blur(12px);background:#ffffff14;font-weight:500;min-height:44px}
+.info{bottom:220px;display:flex;justify-content:space-between;align-items:flex-end;gap:30px}
+h1{font:400 clamp(52px,9vw,148px)/.92 var(--d);overflow-wrap:break-word;min-width:0}
+h1 span{display:inline-block;white-space:pre}
+.facts{display:grid;gap:12px;justify-items:end;text-align:right;min-width:260px}
+.facts p{color:var(--fog)}
+.facts b{font:400 34px var(--d);color:var(--paper)}
+.go{background:var(--paper);color:var(--night);border-radius:99px;padding:13px 24px;font-weight:600}
+.strip{bottom:28px;display:flex;gap:10px;align-items:flex-end;height:150px}
+.strip button{flex:1;min-width:0;height:92px;border-radius:12px;overflow:hidden;border:2px solid #0000;position:relative}
+.strip button[aria-current=true]{border-color:var(--paper)}
+.strip img{width:100%;height:100%;object-fit:cover}
+.line{position:absolute;left:4vw;right:4vw;bottom:14px;height:2px;background:var(--rule);z-index:2}
+.line i{display:block;height:100%;background:var(--paper);transform-origin:left;transform:scaleX(0)}
+section{max-width:1280px;margin:0 auto;padding:120px 4vw}
+.say{font:400 clamp(34px,4.6vw,66px)/1.12 var(--d);max-width:20ch}
+.say span{display:inline-block}
+.stack{display:grid;gap:22vh;margin-top:90px}
+.house{position:sticky;top:8vh;height:84vh;min-height:460px;border-radius:24px;overflow:hidden;display:flex;align-items:flex-end;padding:34px}
+.house img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.house::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000c,#0000 55%)}
+.house div{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;width:100%;flex-wrap:wrap}
+.house h2{font:400 clamp(34px,5vw,68px)/1 var(--d)}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:40px}
+label{display:grid;gap:6px;color:var(--fog)}
+input,select{font:inherit;background:#ffffff10;border:1px solid var(--rule);border-radius:12px;color:var(--paper);padding:14px;min-height:50px}
+option{color:var(--night)}
+form .go{grid-column:1/-1;border:0;cursor:pointer}
+form p{grid-column:1/-1}
+footer{border-top:1px solid var(--rule);padding:30px 4vw;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--fog)}
+@media(max-width:800px){.info{flex-direction:column;align-items:flex-start;bottom:150px;gap:14px}.facts{justify-items:start;text-align:left;min-width:0}.strip{height:100px;gap:6px}.strip button{height:60px}form{grid-template-columns:1fr}section{padding-block:80px}.house{padding:20px;height:70vh}}
+</style>
+</head>
+<body>
+<header class="stage" id="top">
+  <div class="bg" id="bg"><img src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1900&q=80" alt="Villa Azur, terrasse et piscine"></div>
+  <nav><a class="logo" href="#top">Rivage</a><a class="pill" href="#visite">Demander une visite</a></nav>
+  <div class="info"><h1 id="name">Villa Azur</h1><div class="facts"><p id="where">Littoral ouest d’Alger. 4 chambres, piscine, toit-terrasse.</p><b id="area">320 m²</b><a class="go" href="#visite">Visiter cette maison</a></div></div>
+  <div class="strip" id="strip"></div>
+  <div class="line"><i id="bar"></i></div>
+</header>
+<section>
+  <p class="say" id="say">Chaque maison a sa page, ses photos dans l’ordre et une visite demandée en trois champs.</p>
+  <div class="stack" id="stack"></div>
+</section>
+<section id="visite">
+  <p class="say">Quelle maison voulez-vous voir ?</p>
+  <form id="f">
+    <label>Votre nom<input required autocomplete="name"></label>
+    <label>Téléphone<input type="tel" required autocomplete="tel"></label>
+    <label>Maison<select id="sel"></select></label>
+    <label>Jour souhaité<input type="date"></label>
+    <button class="go">Envoyer la demande</button>
+    <p id="msg" role="status"></p>
+  </form>
+</section>
+<footer><span>Rivage, concept de démonstration réalisé par Noxis Studio.</span><span>Maisons et surfaces fictives.</span></footer>
+<script src="https://cdn.jsdelivr.net/npm/motion@12/dist/motion.js"></script>
+<script>
+const M=window.Motion,calm=matchMedia('(prefers-reduced-motion: reduce)').matches||!M;
+const $=s=>document.querySelector(s),u=(id,w)=>`https://images.unsplash.com/photo-${id}?w=${w}&q=80`;
+const H=[
+ ['Villa Azur','1613490493576-7fde63acd811','Littoral ouest d’Alger. 4 chambres, piscine, toit-terrasse.','320 m²'],
+ ['Maison des Pins','1600585154340-be6161a56a0c','Sur les hauteurs. 3 chambres ouvertes sur le jardin.','240 m²'],
+ ['Villa Blanche','1600596542815-ffad4c1539a9','À deux rues de la plage. 5 chambres, grande terrasse.','410 m²'],
+ ['Le Patio','1512917774080-9991f1c4c750','Plain-pied autour d’un bassin. 3 chambres.','260 m²'],
+ ['Cèdre','1564013799919-ab600027ffc6','Bois et pierre, double hauteur sur le séjour.','290 m²'],
+ ['La Corniche','1580587771525-78b9dba3b914','Vue dégagée, piscine et deux terrasses.','360 m²']];
+$('#strip').innerHTML=H.map((h,i)=>`<button aria-label="${h[0]}" aria-current="${!i}"><img src="${u(h[1],400)}" alt=""></button>`).join('');
+const btns=[...$('#strip').children];let cur=0,timer,prog;
+function title(t){$('#name').innerHTML=t.split(' ').map(w=>`<span>${w} </span>`).join('');if(!calm)M.animate('#name span',{y:[70,0],opacity:[0,1],filter:['blur(10px)','blur(0px)']},{delay:M.stagger(.09),duration:.8,ease:[.22,1,.36,1]})}
+function grow(){btns.forEach((b,i)=>{const on=i===cur;b.setAttribute('aria-current',on);const to={flexGrow:on?2.6:1,height:on?(innerWidth<800?96:148):(innerWidth<800?60:92)};if(calm){b.style.flexGrow=to.flexGrow;b.style.height=to.height+'px'}else M.animate(b,to,{type:'spring',bounce:.22,duration:.7})})}
+function show(i){cur=(i+H.length)%H.length;const h=H[cur];
+ const img=new Image();img.src=u(h[1],1900);img.alt=h[0];$('#bg').append(img);
+ const done=()=>{while($('#bg').children.length>2)$('#bg').firstElementChild.remove()};
+ if(calm){done()}else M.animate(img,{opacity:[0,1],scale:[1.14,1]},{duration:1.2,ease:[.22,1,.36,1]}).then(done);
+ title(h[0]);$('#where').textContent=h[2];$('#area').textContent=h[3];grow();run()}
+function run(){clearTimeout(timer);if(calm)return;prog&&prog.stop();prog=M.animate('#bar',{scaleX:[0,1]},{duration:6,ease:'linear'});timer=setTimeout(()=>show(cur+1),6000)}
+btns.forEach((b,i)=>b.onclick=()=>show(i));
+addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+$('#stack').innerHTML=[[0,'1600607687939-ce8a6c25118c','Le séjour s’ouvre en entier'],[1,'1600210492486-724fe5c67fb0','Des pièces qui gardent la lumière'],[2,'1502005229762-cf1b2da7c5d6','L’escalier au centre']].map(x=>`<article class="house"><img src="${u(x[1],1400)}" alt="${x[2]}" loading="lazy"><div><h2>${x[2]}</h2><a class="pill" href="#visite">${H[x[0]][0]}</a></div></article>`).join('');
+$('#sel').innerHTML=H.map(h=>`<option>${h[0]}</option>`).join('');
+$('#f').onsubmit=e=>{e.preventDefault();$('#msg').textContent='Démonstration : la demande pour '+$('#sel').value+' n’est envoyée à personne.'};
+title(H[0][0]);grow();run();
+if(!calm){
+ M.animate('.strip button',{y:[140,0]},{delay:M.stagger(.07,{startDelay:.2}),type:'spring',bounce:.2});
+ M.animate('nav',{y:[-60,0],opacity:[0,1]},{duration:.7});
+ const say=$('#say');say.innerHTML=say.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');
+ M.scroll(M.animate('#say span',{opacity:[.14,1]},{delay:M.stagger(.1),ease:'linear'}),{target:say,offset:['start .9','end .45']});
+ const cards=[...document.querySelectorAll('.house')];
+ cards.slice(0,-1).forEach((c,i)=>M.scroll(M.animate(c,{scale:[1,.9],opacity:[1,.5]},{ease:'linear'}),{target:cards[i+1],offset:['start end','start .1']}));
+}
+</script>
+</body>
+</html>

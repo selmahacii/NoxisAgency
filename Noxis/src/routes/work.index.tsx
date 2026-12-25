@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
+import { Reveal } from "@/components/site/Motion";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { CallToAction } from "@/components/site/Sections";
 import { projects } from "@/content/projects";
@@ -47,11 +48,11 @@ function WorkPage() {
             </Link>
           ))}
         </div>
-        <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <Reveal key={service ?? "all"} items className="mt-10 grid gap-x-6 gap-y-12 md:grid-cols-2">
           {shown.map((project) => (
             <ProjectCard key={project.slug} project={project} />
           ))}
-        </div>
+        </Reveal>
       </section>
       <CallToAction />
     </Layout>

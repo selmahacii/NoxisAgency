@@ -1,4 +1,25 @@
 import type { ServiceId, Text } from "./services";
+import elhuyam1 from "@/assets/site/elhuyam1.webp";
+import elhuyam2 from "@/assets/site/elhuyam2.webp";
+import elhuyam3 from "@/assets/site/elhuyam3.webp";
+import teinte1 from "@/assets/site/teinte1.webp";
+import teinte2 from "@/assets/site/teinte2.webp";
+import teinte3 from "@/assets/site/teinte3.webp";
+import rivage1 from "@/assets/site/rivage1.webp";
+import rivage2 from "@/assets/site/rivage2.webp";
+import rivage3 from "@/assets/site/rivage3.webp";
+import cadence1 from "@/assets/site/cadence1.webp";
+import cadence2 from "@/assets/site/cadence2.webp";
+import cadence3 from "@/assets/site/cadence3.webp";
+import teinte1 from "@/assets/site/teinte1.webp";
+import teinte2 from "@/assets/site/teinte2.webp";
+import teinte3 from "@/assets/site/teinte3.webp";
+import rivage1 from "@/assets/site/rivage1.webp";
+import rivage2 from "@/assets/site/rivage2.webp";
+import rivage3 from "@/assets/site/rivage3.webp";
+import cadence1 from "@/assets/site/cadence1.webp";
+import cadence2 from "@/assets/site/cadence2.webp";
+import cadence3 from "@/assets/site/cadence3.webp";
 import immo2 from "@/assets/site/immo2.webp";
 import immo3 from "@/assets/site/immo3.webp";
 import pilates1 from "@/assets/site/pilates1.webp";
@@ -38,9 +59,89 @@ export interface Project {
   features: Text[];
   value: Text[];
   images: string[];
+  /** Démo cliquable servie depuis public/demos. */
+  demo?: string;
+  /** Adresse du site réel, quand le projet est en ligne. */
+  site?: string;
 }
 
 export const projects: Project[] = [
+  {
+    slug: "el-huyam",
+    service: "ecommerce",
+    title: { fr: "El Huyam", ar: "الهُيام" },
+    summary: { fr: "Boutique en ligne de mode pudique : abayas, niqabs et ensembles.", ar: "متجر إلكتروني للباس المحتشم: عبايات ونقاب وأطقم." },
+    problem: { fr: "Présenter chaque pièce, sa couleur et sa disponibilité sans devoir répondre à chaque message.", ar: "عرض كل قطعة ولونها وتوفرها دون الحاجة للرد على كل رسالة." },
+    features: [
+      { fr: "Collections par type de pièce", ar: "مجموعات حسب نوع القطعة" },
+      { fr: "Panier et suivi de commande", ar: "السلة وتتبع الطلبية" },
+      { fr: "Site disponible aussi en arabe", ar: "الموقع متوفر أيضاً بالعربية" },
+    ],
+    value: [
+      { fr: "La marque a sa propre adresse", ar: "للعلامة عنوانها الخاص" },
+      { fr: "Les prix et les stocks limités sont visibles", ar: "الأسعار والكميات المحدودة ظاهرة" },
+      { fr: "Commander se fait depuis le téléphone", ar: "الطلب يتم من الهاتف" },
+    ],
+    images: [elhuyam1, elhuyam2, elhuyam3],
+    site: "https://elhuyam.com",
+  },
+  {
+    slug: "teinte",
+    service: "ecommerce",
+    title: { fr: "Teinte, mode en couleurs", ar: "Teinte، أزياء بالألوان" },
+    summary: { fr: "Une boutique qui change de couleur avec la collection.", ar: "متجر يتغيّر لونه مع التشكيلة." },
+    problem: { fr: "Les nouvelles collections passent inaperçues dans un catalogue qui se ressemble d’une saison à l’autre.", ar: "التشكيلات الجديدة لا تُلاحظ في كتالوج يتشابه من موسم لآخر." },
+    features: [
+      { fr: "Vitrine animée par collection", ar: "واجهة متحركة لكل تشكيلة" },
+      { fr: "Ajout au panier depuis la grille", ar: "الإضافة إلى السلة من القائمة" },
+      { fr: "Lecture pensée pour le téléphone", ar: "تصميم مريح على الهاتف" },
+    ],
+    value: [
+      { fr: "La collection se voit dès l’arrivée", ar: "التشكيلة تظهر فور الدخول" },
+      { fr: "Commander demande peu de gestes", ar: "الطلب في خطوات قليلة" },
+      { fr: "La marque a une allure à elle", ar: "للعلامة هوية خاصة" },
+    ],
+    images: [teinte1, teinte2, teinte3],
+    demo: "/demos/teinte/index.html",
+  },
+  {
+    slug: "rivage",
+    service: "vitrine",
+    title: { fr: "Rivage, maisons à visiter", ar: "Rivage، منازل للزيارة" },
+    summary: { fr: "Une maison en plein écran, les autres à un clic.", ar: "منزل بملء الشاشة والبقية بنقرة." },
+    problem: { fr: "Des photos en vrac ne donnent pas envie de visiter et les demandes arrivent sans préciser le bien.", ar: "الصور المبعثرة لا تشجّع على الزيارة والطلبات تصل دون تحديد العقار." },
+    features: [
+      { fr: "Galerie immersive en plein écran", ar: "معرض غامر بملء الشاشة" },
+      { fr: "Récit en images au défilement", ar: "قصة بالصور أثناء التمرير" },
+      { fr: "Demande de visite par maison", ar: "طلب زيارة لكل منزل" },
+    ],
+    value: [
+      { fr: "Le visiteur se projette", ar: "الزائر يتخيّل نفسه في المكان" },
+      { fr: "La demande nomme la maison", ar: "الطلب يحدّد المنزل" },
+      { fr: "Le programme paraît haut de gamme", ar: "المشروع يبدو راقياً" },
+    ],
+    images: [rivage1, rivage2, rivage3],
+    demo: "/demos/rivage/index.html",
+  },
+  {
+    slug: "cadence",
+    service: "erp",
+    title: { fr: "Cadence, gestion d’entreprise", ar: "Cadence، تسيير المؤسسة" },
+    summary: { fr: "Ventes, stock, achats et équipes au même endroit.", ar: "المبيعات والمخزون والمشتريات والفرق في مكان واحد." },
+    problem: { fr: "Chaque service tient son propre fichier et personne n’a les mêmes chiffres.", ar: "كل مصلحة تمسك ملفها الخاص ولا أحد لديه نفس الأرقام." },
+    features: [
+      { fr: "Tableaux par module", ar: "جداول لكل وحدة" },
+      { fr: "Alertes de stock et d’impayés", ar: "تنبيهات المخزون والديون" },
+      { fr: "Bons d’achat préparés automatiquement", ar: "أوامر شراء تُحضّر آلياً" },
+    ],
+    value: [
+      { fr: "Une seule version des chiffres", ar: "نسخة واحدة للأرقام" },
+      { fr: "Les ruptures se voient à temps", ar: "النقص يظهر في وقته" },
+      { fr: "Moins de ressaisie", ar: "إعادة إدخال أقل" },
+    ],
+    images: [cadence1, cadence2, cadence3],
+    demo: "/demos/cadence/index.html",
+  },
   {
     slug: "residences",
     service: "vitrine",

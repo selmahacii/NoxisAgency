@@ -29,10 +29,10 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b border-border bg-background">
-        <div className="wrap flex h-18 items-center justify-between gap-4">
+      <header className="sticky top-3 z-40 mt-3">
+        <div className="wrap nav-pill">
           <Link to="/" onClick={() => setOpen(false)} aria-label="Noxis Studio">
-            <img src={logo} alt="Noxis Studio" className="h-11 w-auto" />
+            <img src={logo} alt="Noxis Studio" className="h-10 w-auto" />
           </Link>
           <nav className="hidden items-center gap-8 md:flex">{links}</nav>
           <div className="flex items-center gap-2">
@@ -58,12 +58,12 @@ export function Layout({ children }: { children: ReactNode }) {
             </button>
           </div>
         </div>
-        {open && <nav className="wrap flex flex-col border-t border-border py-3 text-lg md:hidden">{links}</nav>}
+        {open && <nav className="wrap appear mt-2 flex flex-col rounded-3xl border border-border bg-card px-6 py-3 text-lg shadow-xl md:hidden">{links}</nav>}
       </header>
 
       <main className="flex-1">{children}</main>
 
-      <footer className="mt-24 bg-foreground text-background">
+      <footer className="mt-24 overflow-hidden rounded-t-[2rem] bg-foreground text-background">
         <div className="wrap grid gap-10 py-14 md:grid-cols-[2fr_1fr_1fr]">
           <div>
             <p className="display max-w-md text-2xl">
@@ -86,6 +86,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <a href={`mailto:${CONTACT_EMAIL}`} className="break-all hover:underline">{CONTACT_EMAIL}</a>
           </div>
         </div>
+        <p aria-hidden="true" dir="ltr" className="wordmark">NOXIS</p>
       </footer>
     </div>
   );

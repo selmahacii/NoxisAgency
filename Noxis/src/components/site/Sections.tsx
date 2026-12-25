@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
+import { Reveal } from "@/components/site/Motion";
 import { useI18n } from "@/lib/i18n";
 
 const steps = [
@@ -19,14 +20,14 @@ const questions = [
 export function Process() {
   const { tr } = useI18n();
   return (
-    <section className="wrap section">
-      <h2 className="h2">{tr({ fr: "Comment ça se passe", ar: "كيف نعمل" })}</h2>
-      <ol className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+    <section className="wrap section grid gap-10 lg:grid-cols-[1fr_1.4fr]">
+      <h2 className="h2 self-start lg:sticky lg:top-32">{tr({ fr: "Comment ça se passe", ar: "كيف نعمل" })}</h2>
+      <ol className="grid gap-6">
         {steps.map((step, i) => (
-          <li key={step.title.fr} className="border-t-2 border-foreground pt-4">
-            <span className="font-bold">{i + 1}</span>
-            <h3 className="display mt-2 text-xl">{tr(step.title)}</h3>
-            <p className="mt-2 text-muted-foreground">{tr(step.text)}</p>
+          <li key={step.title.fr} className="stack-card" style={{ top: `${7 + i * 1.25}rem` }}>
+            <span className="display text-6xl opacity-30">{i + 1}</span>
+            <h3 className="display mt-6 text-3xl">{tr(step.title)}</h3>
+            <p className="mt-2 max-w-md text-lg opacity-75">{tr(step.text)}</p>
           </li>
         ))}
       </ol>
@@ -58,14 +59,16 @@ export function CallToAction() {
   const { tr } = useI18n();
   return (
     <section className="wrap section">
-      <div className="flex flex-col items-start gap-6 rounded-2xl bg-primary p-8 text-primary-foreground md:flex-row md:items-center md:justify-between md:p-12">
-        <h2 className="display max-w-xl text-3xl md:text-4xl">
-          {tr({ fr: "Décrivez-nous votre projet en quelques lignes.", ar: "صِفوا لنا مشروعكم في بضعة أسطر." })}
-        </h2>
-        <Link to="/contact" className="shrink-0 rounded-full bg-card px-7 py-3.5 font-medium text-foreground hover:bg-muted">
-          {tr({ fr: "Nous écrire", ar: "راسلونا" })}
-        </Link>
-      </div>
+      <Reveal>
+        <div className="cta-panel">
+          <h2 className="display mx-auto max-w-3xl text-3xl md:text-6xl">
+            {tr({ fr: "Décrivez-nous votre projet en quelques lignes.", ar: "صِفوا لنا مشروعكم في بضعة أسطر." })}
+          </h2>
+          <Link to="/contact" className="mt-8 inline-flex min-h-12 items-center rounded-full bg-card px-8 font-semibold text-foreground transition-transform hover:scale-105">
+            {tr({ fr: "Nous écrire", ar: "راسلونا" })}
+          </Link>
+        </div>
+      </Reveal>
     </section>
   );
 }

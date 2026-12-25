@@ -7,7 +7,7 @@ export function ProjectCard({ project }: { project: Project }) {
   const { tr } = useI18n();
   return (
     <Link to="/work/$slug" params={{ slug: project.slug }} className="group block">
-      <div className="overflow-hidden rounded-xl border border-border bg-muted">
+      <div className="overflow-hidden rounded-3xl bg-muted transition-[transform,box-shadow] duration-500 group-hover:-translate-y-2 group-hover:shadow-2xl">
         <img
           src={project.images[0]}
           alt=""

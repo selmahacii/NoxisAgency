@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadence — l’entreprise sur un écran | Concept Noxis Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f1;--card:#fff;--ink:#11130f;--mute:#5f655a;--line:#e3e5df;--acc:#c8f250;--deep:#1d2b17;--warn:#e8762c;--f:'Geist',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:clip}
+body{font:16px/1.5 var(--f);background:var(--bg);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+nav{position:sticky;top:14px;z-index:5;max-width:820px;margin:14px auto 0;background:#fffffff0;border:1px solid var(--line);border-radius:99px;padding:8px 8px 8px 22px;display:flex;justify-content:space-between;align-items:center;gap:14px;width:calc(100% - 28px)}
+.logo{font-weight:700;font-size:20px}
+nav div{display:flex;gap:24px;color:var(--mute)}
+.btn{background:var(--deep);color:var(--acc);border-radius:99px;padding:12px 22px;font-weight:600;display:inline-block;min-height:44px}
+.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.hero{text-align:center;padding:58px 4vw 0}
+h1{font-size:clamp(42px,6.6vw,92px);line-height:1;letter-spacing:-.04em;font-weight:600}
+h1 span{display:inline-block}
+.hero p{font-size:19px;color:var(--mute);margin:20px auto 26px;max-width:46ch}
+.cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.tilt{perspective:1400px;max-width:1120px;margin:48px auto 0;padding:0 4vw}
+.app{background:var(--card);border:1px solid var(--line);border-radius:20px;display:grid;grid-template-columns:180px minmax(0,1fr);text-align:left;box-shadow:0 40px 80px -30px #1d2b1740;overflow:hidden;transform-origin:50% 0}
+.side{border-right:1px solid var(--line);padding:18px 10px;display:grid;gap:4px;align-content:start}
+.side button{text-align:left;padding:10px 12px;border-radius:10px;color:var(--mute);min-height:44px}
+.side button[aria-pressed=true]{background:var(--acc);color:var(--deep);font-weight:600}
+.main{padding:22px;min-width:0}
+.main h3{font-size:20px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:13px 8px;border-bottom:1px solid var(--line);text-align:left;font-weight:400}
+th{color:var(--mute);font-size:14px}
+td:last-child,th:last-child{text-align:right}
+.tag{border-radius:99px;padding:4px 11px;font-size:13px;background:#eef9cf;color:var(--deep);white-space:nowrap}
+.tag.w{background:#fdeadd;color:#8a3f0e}
+section{max-width:1120px;margin:0 auto;padding:110px 4vw}
+h2{font-size:clamp(34px,4.6vw,60px);letter-spacing:-.03em;line-height:1.05;font-weight:600;margin-bottom:36px;max-width:16ch}
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;min-height:280px}
+.c h3{font-size:19px}
+.c p{color:var(--mute)}
+.w4{grid-column:span 4}.w2{grid-column:span 2}.w3{grid-column:span 3}
+.dark{background:var(--deep);color:var(--bg);border-color:var(--deep)}
+.dark p{color:#c4ccbd}
+svg{width:100%;height:140px;overflow:visible}
+.sw{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;width:100%;min-height:48px}
+.sw i{width:40px;height:24px;border-radius:99px;background:var(--line);position:relative;flex:none}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--card);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.sw[aria-checked=true] i{background:var(--deep)}
+.sw[aria-checked=true] i::after{transform:translateX(16px);background:var(--acc)}
+.big{font-size:clamp(48px,6vw,78px);font-weight:600;letter-spacing:-.04em;line-height:1}
+.flow{display:grid;gap:8px}
+.flow div{background:#ffffff14;border-radius:12px;padding:11px 14px;display:flex;justify-content:space-between;gap:10px}
+.stock{display:grid;gap:10px}
+.stock u{display:block;height:8px;background:var(--line);border-radius:9px;text-decoration:none;overflow:hidden;margin-top:4px}
+.stock b{display:block;height:100%;background:var(--deep);transform-origin:left}
+.stock .low b{background:var(--warn)}
+.end{background:var(--acc);border-radius:28px;text-align:center;padding:70px 24px;color:var(--deep)}
+.end h2{margin:0 auto 26px}
+footer{text-align:center;color:var(--mute);padding:30px 4vw 40px}
+@media(max-width:820px){nav div{display:none}.app{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:1px solid var(--line);display:flex;overflow:auto}.w4,.w2,.w3{grid-column:span 6}.hide{display:none}section{padding-block:70px}}
+</style>
+</head>
+<body>
+<nav><a class="logo" href="#top">Cadence</a><div><a href="#app">Aperçu</a><a href="#modules">Modules</a></div><a class="btn" href="#demo">Voir la démo</a></nav>
+<header class="hero" id="top">
+  <h1 id="h">Toute l’entreprise au même rythme</h1>
+  <p>Ventes, stock, achats et équipes dans un seul outil, à la mesure de votre activité.</p>
+  <div class="cta"><a class="btn" href="#app">Essayer l’aperçu</a><a class="btn alt" href="#modules">Voir les modules</a></div>
+  <div class="tilt" id="app"><div class="app" id="panel"><div class="side" id="side"></div><div class="main"><h3 id="title"></h3><table><thead id="th"></thead><tbody id="tb"></tbody></table></div></div></div>
+</header>
+<section id="modules">
+  <h2>Chaque module parle aux autres</h2>
+  <div class="bento">
+    <article class="c w4"><svg viewBox="0 0 600 140" preserveAspectRatio="none" aria-label="Courbe des ventes, exemple"><path id="area" d="M0 120 C60 112 90 70 150 82 S250 118 310 70 S420 60 460 40 S560 36 600 12 V140 H0Z" fill="#c8f25055"/><path id="curve" d="M0 120 C60 112 90 70 150 82 S250 118 310 70 S420 60 460 40 S560 36 600 12" fill="none" stroke="#1d2b17" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><div><h3>Les ventes en direct</h3><p>La courbe suit chaque facture saisie.</p></div></article>
+    <article class="c w2"><div><button class="sw" role="switch" aria-checked="true">Alerte de rupture<i></i></button><button class="sw" role="switch" aria-checked="true">Relance impayés<i></i></button><button class="sw" role="switch" aria-checked="false">Rapport du soir<i></i></button></div><div><h3>Des rappels à votre choix</h3><p>Activez, c’est enregistré.</p></div></article>
+    <article class="c w2"><div class="big" data-n="58">58</div><div><h3>wilayas livrées</h3><p>Frais et délais par destination.</p></div></article>
+    <article class="c w2 dark"><div class="flow"><div><span>Stock bas</span><span>ciment</span></div><div><span>Bon d’achat</span><span>préparé</span></div><div><span>Responsable</span><span>prévenu</span></div></div><div><h3>L’achat se prépare seul</h3><p>Vous n’avez qu’à valider.</p></div></article>
+    <article class="c w2"><div class="stock"><div>Ciment<u><b style="width:18%"></b></u></div><div>Rond à béton<u><b style="width:74%"></b></u></div><div>Carrelage<u><b style="width:52%"></b></u></div></div><div><h3>Le stock d’un coup d’œil</h3><p>L’orange demande une action.</p></div></article>
+  </div>
+</section>
+<section id="demo"><div class="end"><h2>Décrivez votre activité, nous dessinons l’outil</h2><a class="btn" href="/contact">Parler de mon projet</a></div></section>
+<footer>Cadence, concept de démonstration réalisé par Noxis Studio. Données d’exemple.</footer>
+<script src="https://cdn.jsdelivr.net/npm/motion@12/dist/motion.js"></script>
+<script>
+const M=window.Motion,calm=matchMedia('(prefers-reduced-motion: reduce)').matches||!M;
+const $=s=>document.querySelector(s);
+const ok=t=>`<span class="tag">${t}</span>`,no=t=>`<span class="tag w">${t}</span>`;
+const V={
+ Ventes:[['Facture','Client','État','Montant'],[['F-1042','Quincaillerie du Port',ok('Payée'),'184 500 DA'],['F-1041','SARL Atlas',no('En retard'),'412 000 DA'],['F-1040','Atelier Nour',ok('Payée'),'67 200 DA'],['F-1039','Ets Brahimi',ok('Payée'),'238 900 DA'],['F-1038','Comptoir Sud',no('À relancer'),'95 400 DA']]],
+ Stock:[['Référence','Article','État','Quantité'],[['M-001','Ciment 50 kg',no('Bas'),'42 sacs'],['M-014','Rond à béton 12',ok('Suffisant'),'3,8 t'],['M-027','Carrelage 60×60',ok('Suffisant'),'410 m²'],['M-033','Peinture blanche',no('Bas'),'9 seaux'],['M-048','Tube PVC 100',ok('Suffisant'),'220 m']]],
+ Achats:[['Bon','Fournisseur','État','Montant'],[['A-208','Cimenterie locale',no('À valider'),'156 000 DA'],['A-207','Aciers du Centre',ok('Reçu'),'690 000 DA'],['A-206','Céram Est',ok('Envoyé'),'284 000 DA'],['A-205','Peintures Sahel',ok('Reçu'),'73 500 DA'],['A-204','Plast Ouest',ok('Reçu'),'48 800 DA']]],
+ Équipes:[['Équipe','Chantier ou poste','Présence','Heures'],[['Coffrage','Bloc A',ok('Complète'),'64 h'],['Ferraillage','Bloc B',ok('Complète'),'56 h'],['Magasin','Dépôt',no('1 absent'),'31 h'],['Livraison','Tournée est',ok('Complète'),'40 h'],['Bureau','Siège',ok('Complète'),'38 h']]]};
+$('#side').innerHTML=Object.keys(V).map((k,i)=>`<button aria-pressed="${!i}">${k}</button>`).join('');
+const row=(c,t)=>'<tr>'+c.map((x,i)=>`<${t}${i===1?' class="hide"':''}>${x}</${t}>`).join('')+'</tr>';
+function view(k){$('#title').textContent=k;$('#th').innerHTML=row(V[k][0],'th');$('#tb').innerHTML=V[k][1].map(r=>row(r,'td')).join('');
+ [...$('#side').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===k));
+ if(!calm)M.animate('#tb tr',{opacity:[0,1],x:[24,0]},{delay:M.stagger(.055),duration:.4})}
+let touched=false,n=0;
+$('#side').onclick=e=>{const b=e.target.closest('button');if(b){touched=true;view(b.textContent)}};
+document.querySelectorAll('.sw').forEach(s=>s.onclick=()=>s.setAttribute('aria-checked',s.getAttribute('aria-checked')!=='true'));
+view('Ventes');
+if(!calm){
+ const h=$('#h');h.innerHTML=h.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');
+ M.animate('#h span',{y:[40,0],opacity:[0,1],filter:['blur(8px)','blur(0px)']},{delay:M.stagger(.08),duration:.7,ease:[.22,1,.36,1]});
+ M.scroll(M.animate('#panel',{rotateX:[18,0],scale:[.94,1]},{ease:'linear'}),{target:$('#app'),offset:['start .95','start .2']});
+ setInterval(()=>{if(!touched&&scrollY<900)view(Object.keys(V)[++n%4])},3800);
+ M.inView('.c',el=>{M.animate(el,{y:[50,0],opacity:[0,1]},{type:'spring',bounce:.25,duration:.9})},{amount:.25});
+ M.inView('#curve',el=>{M.animate(el,{pathLength:[0,1]},{duration:1.8,ease:'easeInOut'});M.animate('#area',{opacity:[0,1]},{delay:1,duration:.8})},{amount:.8});
+ M.inView('[data-n]',el=>{M.animate(0,+el.dataset.n,{duration:1.4,onUpdate:v=>el.textContent=Math.round(v)})},{amount:.8});
+ M.inView('.flow',()=>{M.animate('.flow div',{x:[-30,0],opacity:[0,1]},{delay:M.stagger(.35),type:'spring',bounce:.3})},{amount:.8});
+ M.inView('.stock',()=>{M.animate('.stock b',{scaleX:[0,1]},{delay:M.stagger(.15),duration:.9,ease:[.22,1,.36,1]})},{amount:.8});
+}
+</script>
+</body>
+</html>

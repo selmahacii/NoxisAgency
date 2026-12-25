@@ -42,6 +42,17 @@ function ProjectView({ project }: { project: Project }) {
       <h1 className="display mt-1 text-3xl sm:text-4xl md:text-6xl">{tr(project.title)}</h1>
       <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{tr(project.summary)}</p>
 
+      {project.site && (
+        <a href={project.site} target="_blank" rel="noreferrer" className="btn mt-6 inline-block">
+          {tr({ fr: "Visiter le site", ar: "زيارة الموقع" })}
+        </a>
+      )}
+      {project.demo && (
+        <a href={project.demo} target="_blank" rel="noreferrer" className="btn mt-6 inline-block">
+          {tr({ fr: "Voir la démo", ar: "مشاهدة العرض" })}
+        </a>
+      )}
+
       <img src={project.images[image]} alt={tr(project.title)} className="appear mt-10 aspect-[16/10] w-full rounded-2xl border border-border object-cover object-top" key={image} />
       <div className="mt-4 flex gap-3 overflow-x-auto p-1">
         {project.images.map((src, i) => (
@@ -58,7 +69,7 @@ function ProjectView({ project }: { project: Project }) {
         ))}
       </div>
 
-      <p className="mt-3 text-sm text-muted-foreground">{tr({ fr: "Visuels d’illustration.", ar: "صور توضيحية." })}</p>
+      <p className="mt-3 text-sm text-muted-foreground">{project.site ? tr({ fr: "Captures du site en ligne.", ar: "لقطات من الموقع." }) : tr({ fr: "Visuels d’illustration.", ar: "صور توضيحية." })}</p>
 
       <div className="mt-14 grid gap-10 lg:grid-cols-3">
         <div className="border-t-2 border-foreground pt-4">
