@@ -1,69 +1,26 @@
 globalThis.__nitro_main__ = import.meta.url;
-import { c as NodeResponse } from "./_libs/srvx.mjs";
-import { d as defineHandler, H as HTTPError, a as defineLazyEventHandler, t as toEventHandler, h as headers, b as H3Core, m as memoizeRouteRulesMatcher, c as createMatcherFromFind, e as composeMiddleware } from "./_libs/h3.mjs";
-import "node:stream";
+import { H as HTTPError, d as defineLazyEventHandler, a as H3Core } from "./_libs/h3.mjs";
+import { N as NodeResponse } from "./_libs/srvx.mjs";
 import "./_libs/rou3.mjs";
-if (globalThis.Response !== NodeResponse) globalThis.Response = NodeResponse;
-var static_missing_default = defineHandler(() => {
-  throw new HTTPError({
-    status: 404,
-    headers: { "cache-control": "no-store" }
-  });
-});
-const findRouteRules = /* @__PURE__ */ (() => {
-  const $0 = { route: "/assets/**", rank: 0, rules: [{ name: "headers", route: "/assets/**", handler: headers, options: { "cache-control": "public, max-age=31536000, immutable" } }] };
-  return (m, p) => {
-    let r = [];
-    if (p.charCodeAt(p.length - 1) === 47) p = p.slice(0, -1);
-    let s = p.split("/");
-    let l = s.length;
-    let _w;
-    if (l > 1) {
-      if (s[1] === "assets") {
-        r.push(l > 2 ? { data: $0, params: { "0": _w = p.slice(8), _: _w } } : { data: $0, params: {} });
+import "node:stream";
+function lazyService(loader) {
+  let promise, mod;
+  return {
+    fetch(req) {
+      if (mod) {
+        return mod.fetch(req);
       }
-    }
-    return r.reverse();
-  };
-})();
-const _lazy_9827871187e3cbea = defineLazyEventHandler(() => import("./_chunks/ssr-renderer.mjs"));
-const findRoute = /* @__PURE__ */ (() => {
-  const data = { route: "/**", handler: _lazy_9827871187e3cbea };
-  return ((_m, p) => {
-    if (p.charCodeAt(p.length - 1) === 47) p = p.slice(0, -1);
-    const w = p.slice(1);
-    return { data, params: w ? { "0": w, _: w } : {} };
-  });
-})();
-const findRoutedMiddleware = /* @__PURE__ */ (() => {
-  const $0 = toEventHandler(static_missing_default), $1 = (s, c, e) => {
-    for (; c < e; c++) if (!s[c]) return false;
-    return true;
-  };
-  return (m, p) => {
-    let r = [];
-    if (p.charCodeAt(p.length - 1) === 47) p = p.slice(0, -1);
-    let s = p.split("/");
-    let l = s.length;
-    if (l > 1) {
-      if (s[1] === "assets") {
-        if (m === "GET") {
-          if (l > 2 && $1(s, 2, l)) r.push({ data: $0, params: { "path": p.slice(8) } });
-        } else if (m === "HEAD") {
-          if (l > 2 && $1(s, 2, l)) r.push({ data: $0, params: { "path": p.slice(8) } });
-        }
+      if (!promise) {
+        promise = loader().then((_mod) => mod = _mod.default || _mod);
       }
+      return promise.then((mod2) => mod2.fetch(req));
     }
-    return r.reverse();
   };
-})();
-function createErrorHeaders(error, event, unhandled) {
-  const headers2 = new Headers(unhandled ? {} : error.headers);
-  const errHeaders = event.res?.errHeaders;
-  if (errHeaders) for (const [name, value] of errHeaders) if (name === "set-cookie") headers2.append(name, value);
-  else headers2.set(name, value);
-  return headers2;
 }
+const services = {
+  ["ssr"]: lazyService(() => import("./_ssr/index.mjs"))
+};
+globalThis.__nitro_vite_envs__ = services;
 const errorHandler$1 = (error, event) => {
   const res = defaultHandler(error, event);
   return new NodeResponse(typeof res.body === "string" ? res.body : JSON.stringify(res.body, null, 2), res);
@@ -75,29 +32,29 @@ function defaultHandler(error, event) {
     const url = event.url || new URL(event.req.url);
     const baseURL = "/";
     if (/^\/[^/]/.test(baseURL) && !url.pathname.startsWith(baseURL)) {
-      const path = url.pathname === baseURL.slice(0, -1) ? "" : url.pathname.slice(1);
       return {
         status: 302,
-        headers: new Headers({ location: `${baseURL}${path}${url.search}` })
+        headers: new Headers({ location: `${baseURL}${url.pathname.slice(1)}${url.search}` })
       };
     }
   }
-  const headers2 = createErrorHeaders(error, event, unhandled);
+  const headers2 = new Headers(unhandled ? {} : error.headers);
   headers2.set("content-type", "application/json; charset=utf-8");
+  const jsonBody = unhandled ? {
+    status,
+    unhandled: true
+  } : typeof error.toJSON === "function" ? error.toJSON() : {
+    status,
+    statusText,
+    message: error.message
+  };
   return {
     status,
     statusText,
     headers: headers2,
     body: {
       error: true,
-      ...unhandled ? {
-        status,
-        unhandled: true
-      } : typeof error.toJSON === "function" ? error.toJSON() : {
-        status,
-        statusText,
-        message: error.message
-      }
+      ...jsonBody
     }
   };
 }
@@ -114,146 +71,170 @@ async function errorHandler(error, event) {
     }
   }
 }
-function createNitroApp() {
-  const captureError = (error, errorCtx) => {
-    if (errorCtx?.event) {
-      const errors = errorCtx.event.req.context?.nitro?.errors;
-      if (errors) {
-        errors.push({ error, context: errorCtx });
+const headers = ((m) => function headersRouteRule(event) {
+  for (const [key, value] of Object.entries(m.options || {})) {
+    event.res.headers.set(key, value);
+  }
+});
+const findRouteRules = /* @__PURE__ */ (() => {
+  const $0 = [{ name: "headers", route: "/assets/**", handler: headers, options: { "cache-control": "public, max-age=31536000, immutable" } }];
+  return (m, p) => {
+    let r = [];
+    if (p.charCodeAt(p.length - 1) === 47) p = p.slice(0, -1) || "/";
+    let s = p.split("/"), l = s.length;
+    if (l > 1) {
+      if (s[1] === "assets") {
+        r.unshift({ data: $0, params: { "_": s.slice(2).join("/") } });
       }
     }
+    return r;
   };
-  const h3App = createH3App({
-    onError(error, event) {
-      return errorHandler(error, event);
-    }
+})();
+const _lazy_qC0zWd = defineLazyEventHandler(() => import("./_chunks/ssr-renderer.mjs"));
+const findRoute = /* @__PURE__ */ (() => {
+  const data = { route: "/**", handler: _lazy_qC0zWd };
+  return ((_m, p) => {
+    return { data, params: { "_": p.slice(1) } };
   });
-  let appHandler = (req) => {
-    req.context ||= {};
-    req.context.nitro = req.context.nitro || { errors: [] };
-    return h3App.fetch(req);
-  };
-  return {
-    fetch: appHandler,
-    h3: h3App,
-    hooks: void 0,
-    captureError
-  };
-}
-function createH3App(config) {
-  const h3App = new H3Core(config);
-  h3App["~findRoute"] = (event) => {
-    event.context.routeRules = getRouteRules(event.req.method, event.url.pathname).routeRules;
-    return findRoute(event.req.method, event.url.pathname);
-  };
-  h3App["~middleware"].push(createRouteRulesMiddleware());
-  h3App["~middleware"].push(createRoutedMiddleware(findRoutedMiddleware));
-  h3App["~middleware"].push(createCacheRuleMiddleware());
-  return h3App;
-}
+})();
 const APP_ID = "default";
 function useNitroApp() {
   let instance = useNitroApp._instance;
-  if (instance) return instance;
+  if (instance) {
+    return instance;
+  }
   instance = useNitroApp._instance = createNitroApp();
   globalThis.__nitro__ = globalThis.__nitro__ || {};
   globalThis.__nitro__[APP_ID] = instance;
   return instance;
 }
-function getRouteRules(method, pathname) {
-  return matchRouteRules(method, pathname);
-}
-function createRouteRulesMiddleware() {
-  const middleware = (event, next) => {
-    const { rules, cache } = resolveRouteRuleChains(event.req.method, event.url.pathname);
-    if (cache) event[kCacheRule] = cache;
-    return rules ? rules(event, next) : next();
-  };
-  return markUntraced(middleware);
-}
-function createCacheRuleMiddleware() {
-  const middleware = (event, next) => {
-    const cache = event[kCacheRule];
-    return cache ? cache(event, next) : next();
-  };
-  return markUntraced(middleware);
-}
-function createRoutedMiddleware(findRoutedMiddleware2) {
-  const root = { children: /* @__PURE__ */ new Map() };
-  const middleware = (event, next) => {
-    const matched = findRoutedMiddleware2(event.req.method, event.url.pathname);
-    if (matched.length === 0) return next();
-    event[kRoutedMatches] = matched;
-    let node = root;
-    for (const { data } of matched) {
-      let child = node.children.get(data);
-      if (!child) {
-        child = { children: /* @__PURE__ */ new Map() };
-        node.children.set(data, child);
+function createNitroApp() {
+  const hooks = void 0;
+  const captureError = (error, errorCtx) => {
+    if (errorCtx?.event) {
+      const errors = errorCtx.event.req.context?.nitro?.errors;
+      if (errors) {
+        errors.push({
+          error,
+          context: errorCtx
+        });
       }
-      node = child;
     }
-    return (node.chain ??= composeMiddleware(matched.map(withMiddlewareParams)))(event, next);
   };
-  return markUntraced(middleware);
+  const h3App = createH3App({ onError(error, event) {
+    return errorHandler(error, event);
+  } });
+  let appHandler = (req) => {
+    req.context ||= {};
+    req.context.nitro = req.context.nitro || { errors: [] };
+    return h3App.fetch(req);
+  };
+  const app = {
+    fetch: appHandler,
+    h3: h3App,
+    hooks,
+    captureError
+  };
+  return app;
 }
-let _matchRouteRules;
-function matchRouteRules(method, pathname) {
-  return (_matchRouteRules ??= memoizeRouteRulesMatcher(createMatcherFromFind(findRouteRules)))(method, pathname);
-}
-const kCacheRule = /* @__PURE__ */ Symbol("nitro.cacheRule");
-const _routeRuleChains = /* @__PURE__ */ new WeakMap();
-function resolveRouteRuleChains(method, pathname) {
-  const { matchedRules, routeRuleMiddleware } = matchRouteRules(method, pathname);
-  if (routeRuleMiddleware.length === 0) return {};
-  let chains = _routeRuleChains.get(routeRuleMiddleware);
-  if (!chains) {
-    const hasCache = !!matchedRules.cache?.handler;
-    const rules = hasCache ? routeRuleMiddleware.slice(0, -1) : routeRuleMiddleware;
-    chains = {
-      rules: rules.length > 0 ? composeMiddleware(rules) : void 0,
-      cache: hasCache ? routeRuleMiddleware.at(-1) : void 0
+function createH3App(config) {
+  const h3App = new H3Core(config);
+  h3App["~findRoute"] = (event) => findRoute(event.req.method, event.url.pathname);
+  {
+    h3App["~getMiddleware"] = (event, route) => {
+      const pathname = event.url.pathname;
+      const method = event.req.method;
+      const middleware = [];
+      {
+        const routeRules = getRouteRules(method, pathname);
+        event.context.routeRules = routeRules?.routeRules;
+        if (routeRules?.routeRuleMiddleware.length) {
+          middleware.push(...routeRules.routeRuleMiddleware);
+        }
+      }
+      if (route?.data?.middleware?.length) {
+        middleware.push(...route.data.middleware);
+      }
+      return middleware;
     };
-    _routeRuleChains.set(routeRuleMiddleware, chains);
   }
-  return chains;
+  return h3App;
 }
-const kRoutedMatches = /* @__PURE__ */ Symbol("nitro.routedMatches");
-function withMiddlewareParams({ data }, index) {
-  return (event, next) => {
-    const params = event[kRoutedMatches]?.[index]?.params;
-    for (const _ in params) {
-      const prev = event.context.middlewareParams;
-      event.context.middlewareParams = prev ? {
-        ...prev,
-        ...params
-      } : params;
-      break;
+function getRouteRules(method, pathname) {
+  const m = findRouteRules(method, pathname);
+  if (!m?.length) {
+    return { routeRuleMiddleware: [] };
+  }
+  const routeRules = {};
+  for (const layer of m) {
+    for (const rule of layer.data) {
+      const currentRule = routeRules[rule.name];
+      if (currentRule) {
+        if (rule.options === false) {
+          delete routeRules[rule.name];
+          continue;
+        }
+        if (typeof currentRule.options === "object" && typeof rule.options === "object") {
+          currentRule.options = {
+            ...currentRule.options,
+            ...rule.options
+          };
+        } else {
+          currentRule.options = rule.options;
+        }
+        currentRule.route = rule.route;
+        currentRule.params = {
+          ...currentRule.params,
+          ...layer.params
+        };
+      } else if (rule.options !== false) {
+        routeRules[rule.name] = {
+          ...rule,
+          params: layer.params
+        };
+      }
     }
-    return data(event, next);
+  }
+  const middleware = [];
+  const orderedRules = Object.values(routeRules).sort((a, b) => (a.handler?.order || 0) - (b.handler?.order || 0));
+  for (const rule of orderedRules) {
+    if (rule.options === false || !rule.handler) {
+      continue;
+    }
+    middleware.push(rule.handler(rule));
+  }
+  return {
+    routeRules,
+    routeRuleMiddleware: middleware
   };
-}
-function markUntraced(middleware) {
-  middleware.__traced__ = true;
-  return middleware;
 }
 const ISR_URL_PARAM = "__isr_route";
 function isrRouteRewrite(reqUrl, xNowRouteMatches) {
-  const queryIndex = reqUrl.indexOf("?");
-  const reqParams = queryIndex === -1 ? new URLSearchParams() : new URLSearchParams(reqUrl.slice(queryIndex + 1));
-  const isrURL = (xNowRouteMatches ? new URLSearchParams(xNowRouteMatches).get("__isr_route") : null) ?? reqParams.get("__isr_route");
-  if (!isrURL?.startsWith("/")) return;
-  const { pathname } = new URL(`http://localhost${isrURL}`);
-  if (pathname.startsWith("//")) return;
-  reqParams.delete(ISR_URL_PARAM);
-  return [pathname, reqParams.toString()];
+  if (xNowRouteMatches) {
+    const isrURL = new URLSearchParams(xNowRouteMatches).get(ISR_URL_PARAM);
+    if (isrURL) {
+      return [decodeURIComponent(isrURL), ""];
+    }
+  } else {
+    const queryIndex = reqUrl.indexOf("?");
+    if (queryIndex !== -1) {
+      const params = new URLSearchParams(reqUrl.slice(queryIndex + 1));
+      const isrURL = params.get(ISR_URL_PARAM);
+      if (isrURL) {
+        params.delete(ISR_URL_PARAM);
+        return [decodeURIComponent(isrURL), params.toString()];
+      }
+    }
+  }
 }
 const nitroApp = useNitroApp();
-var vercel_web_default = { async fetch(req, context) {
+const vercel_web = { fetch(req, context) {
   const isrURL = isrRouteRewrite(req.url, req.headers.get("x-now-route-matches"));
   if (isrURL) {
     const { routeRules } = getRouteRules("", isrURL[0]);
-    if (routeRules?.isr) req = new Request(new URL(isrURL[0] + (isrURL[1] ? `?${isrURL[1]}` : ""), req.url).href, req);
+    if (routeRules?.isr) {
+      req = new Request(new URL(isrURL[0] + (isrURL[1] ? `?${isrURL[1]}` : ""), req.url).href, req);
+    }
   }
   req.runtime ??= { name: "vercel" };
   req.runtime.vercel = { context };
@@ -266,5 +247,5 @@ var vercel_web_default = { async fetch(req, context) {
   return nitroApp.fetch(req);
 } };
 export {
-  vercel_web_default as default
+  vercel_web as default
 };

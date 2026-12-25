@@ -1,41 +1,12 @@
 import { N as NullProtoObj } from "./rou3.mjs";
 import { F as FastURL, N as NodeResponse } from "./srvx.mjs";
-const NEEDLESS_ESCAPE_SRC = String.raw`%(?:2[146-9A-E]|3[0-9ABD]|4[0-9A-F]|5[0-9ABDF]|6[1-9A-F]|7[0-9ACE])`;
-const NEEDLESS_ESCAPE_RE = /* @__PURE__ */ new RegExp(NEEDLESS_ESCAPE_SRC, "i");
-const NEEDLESS_ESCAPE_RE_G = /* @__PURE__ */ new RegExp(NEEDLESS_ESCAPE_SRC, "gi");
-function isNonCanonicalPathname(pathname) {
-  return NEEDLESS_ESCAPE_RE.test(pathname);
-}
-function canonicalPathname(pathname) {
-  return pathname.replace(NEEDLESS_ESCAPE_RE_G, (m) => String.fromCharCode(Number.parseInt(m.slice(1), 16)));
-}
 function decodePathname(pathname) {
-  try {
-    return decodeURI(pathname);
-  } catch {
-    return;
-  }
-}
-const ENCODED_SEP_RE_G$1 = /%(?:25)*(?:2f|5c)/gi;
-function decodePreservingSeparators(value, opts) {
-  if (!value.includes("%")) return value;
-  const decode = decodeURIComponent;
-  const re = ENCODED_SEP_RE_G$1;
-  let result = "";
-  let lastIndex = 0;
-  re.lastIndex = 0;
-  for (let m; m = re.exec(value); ) {
-    result += decode(value.slice(lastIndex, m.index)) + m[0];
-    lastIndex = m.index + m[0].length;
-  }
-  return result + decode(value.slice(lastIndex));
+  return decodeURI(pathname.includes("%25") ? pathname.replace(/%25/g, "%2525") : pathname);
 }
 const kEventNS = "h3.internal.event.";
 const kEventRes = /* @__PURE__ */ Symbol.for(`${kEventNS}res`);
 const kEventResHeaders = /* @__PURE__ */ Symbol.for(`${kEventNS}res.headers`);
 const kEventResErrHeaders = /* @__PURE__ */ Symbol.for(`${kEventNS}res.err.headers`);
-const kMalformedURL = /* @__PURE__ */ Symbol.for(`${kEventNS}malformed`);
-const kEventDispose = /* @__PURE__ */ Symbol.for(`${kEventNS}dispose`);
 var H3Event = class {
   app;
   req;
@@ -43,16 +14,12 @@ var H3Event = class {
   context;
   static __is_event__ = true;
   constructor(req, context, app) {
-    this.context = req.context = context || req.context || new NullProtoObj();
+    this.context = context || req.context || new NullProtoObj();
     this.req = req;
     this.app = app;
     const _url = req._url;
-    let url = _url && _url instanceof URL ? _url : new FastURL(req.url);
-    const pathname = url.pathname;
-    if (pathname.includes("%")) {
-      if (decodePathname(pathname) === void 0) this[kMalformedURL] = true;
-      else if (isNonCanonicalPathname(pathname)) url = new FastURL(`${url.protocol}//${url.host}${canonicalPathname(pathname)}${url.search}`);
-    }
+    const url = _url && _url instanceof URL ? _url : new FastURL(req.url);
+    if (url.pathname.includes("%")) url.pathname = decodePathname(url.pathname);
     this.url = url;
   }
   get res() {
@@ -100,7 +67,7 @@ function sanitizeStatusMessage(statusMessage = "") {
 function sanitizeStatusCode(statusCode, defaultStatusCode = 200) {
   if (!statusCode) return defaultStatusCode;
   if (typeof statusCode === "string") statusCode = +statusCode;
-  if (!Number.isInteger(statusCode) || statusCode < 100 || statusCode > 599) return defaultStatusCode;
+  if (statusCode < 100 || statusCode > 599) return defaultStatusCode;
   return statusCode;
 }
 var HTTPError = class HTTPError2 extends Error {
@@ -115,7 +82,7 @@ var HTTPError = class HTTPError2 extends Error {
   body;
   unhandled;
   static isError(input) {
-    return input instanceof Error && input?.name === "HTTPError" && input.status > 99;
+    return input instanceof Error && input?.name === "HTTPError";
   }
   static status(status, statusText, details) {
     return new HTTPError2({
@@ -176,50 +143,15 @@ function isJSONSerializable(value, _type) {
   const proto = Object.getPrototypeOf(value);
   return proto === Object.prototype || proto === null;
 }
-function mergeStagedHeaders(target, staged) {
-  for (const [name, value] of staged) if (name === "set-cookie" || name === "server-timing" || name === "vary") target.append(name, value);
-  else target.set(name, value);
-  return target;
-}
 const kNotFound = /* @__PURE__ */ Symbol.for("h3.notFound");
 const kHandled = /* @__PURE__ */ Symbol.for("h3.handled");
 function toResponse(val, event, config = {}) {
-  if (typeof val?.then === "function") return val.then((resolvedVal) => toResponse(resolvedVal, event, config), (r) => toResponse(toError(r), event, config));
-  let response;
-  try {
-    response = prepareResponse(val, event, config);
-  } catch (error) {
-    return toResponse(toError(error), event, config);
-  }
+  if (typeof val?.then === "function") return (val.catch?.((error) => error) || Promise.resolve(val)).then((resolvedVal) => toResponse(resolvedVal, event, config));
+  const response = prepareResponse(val, event, config);
   if (typeof response?.then === "function") return toResponse(response, event, config);
   const { onResponse } = config;
-  if (onResponse) {
-    const logError = (error) => {
-      if (!config.silent) console.error(error);
-    };
-    try {
-      const hookRes = onResponse(response, event);
-      if (typeof hookRes?.then === "function") return Promise.resolve(hookRes).catch(logError).then(() => observeDispose(event, response, val));
-    } catch (error) {
-      logError(error);
-    }
-  }
-  return observeDispose(event, response, val);
+  return onResponse ? Promise.resolve(onResponse(response, event)).then(() => response) : response;
 }
-function observeDispose(event, response, val) {
-  return event[kEventDispose]?.observe(response, val) ?? response;
-}
-function toError(value) {
-  if (value === kNotFound || value === kHandled || value instanceof Error) return value;
-  if (typeof value === "number") return new HTTPError({ status: value });
-  const error = new HTTPError({
-    status: 500,
-    unhandled: true
-  });
-  error.cause = value;
-  return error;
-}
-const kHTTPResponse = /* @__PURE__ */ Symbol.for("h3.HTTPResponse");
 var HTTPResponse = class {
   #headers;
   #init;
@@ -229,28 +161,21 @@ var HTTPResponse = class {
     this.#init = init;
   }
   get status() {
-    return this.#init?.status;
+    return this.#init?.status || 200;
   }
   get statusText() {
-    return this.#init?.statusText;
+    return this.#init?.statusText || "OK";
   }
   get headers() {
     return this.#headers ||= new Headers(this.#init?.headers);
   }
 };
-HTTPResponse.prototype[kHTTPResponse] = true;
-function prepareResponse(val, event, config, nested, logged) {
+function prepareResponse(val, event, config, nested) {
   if (val === kHandled) return new NodeResponse(null);
-  if (val === kNotFound) {
-    const body = {
-      status: 404,
-      message: `Cannot find any route matching [${event.req.method}] ${event.url}`
-    };
-    val = config.debug || config.onError ? new HTTPError(body) : new NodeResponse(JSON.stringify(body), {
-      status: 404,
-      headers: jsonHeaders
-    });
-  }
+  if (val === kNotFound) val = new HTTPError({
+    status: 404,
+    message: `Cannot find any route matching [${event.req.method}] ${event.url}`
+  });
   if (val && val instanceof Error) {
     const isHTTPError = HTTPError.isError(val);
     const error = isHTTPError ? val : new HTTPError(val);
@@ -258,42 +183,39 @@ function prepareResponse(val, event, config, nested, logged) {
       error.unhandled = true;
       if (val?.stack) error.stack = val.stack;
     }
-    if (error.unhandled && !config.silent && val !== logged) console.error(error);
+    if (error.unhandled && !config.silent) console.error(error);
     const { onError } = config;
     const errHeaders = event[kEventRes]?.[kEventResErrHeaders];
-    if (onError && !nested) return Promise.resolve().then(() => onError(error, event)).catch(toError).then((newVal) => prepareResponse(newVal ?? val, event, config, true, val));
-    event[kEventRes] = void 0;
-    val = errorResponse(error, config.debug, errHeaders);
+    return onError && !nested ? Promise.resolve(onError(error, event)).catch((error2) => error2).then((newVal) => prepareResponse(newVal ?? val, event, config, true)) : errorResponse(error, config.debug, errHeaders);
   }
   const preparedRes = event[kEventRes];
-  let preparedHeaders = preparedRes?.[kEventResHeaders];
+  const preparedHeaders = preparedRes?.[kEventResHeaders];
   event[kEventRes] = void 0;
   if (!(val instanceof Response)) {
     const res = prepareResponseBody(val, event, config);
-    const rawStatus = res.status || preparedRes?.status;
-    const status = rawStatus ? sanitizeStatusCode(rawStatus) : void 0;
-    const rawStatusText = res.statusText || preparedRes?.statusText;
+    const status = res.status || preparedRes?.status;
     return new NodeResponse(nullBody(event.req.method, status) ? null : res.body, {
       status,
-      statusText: rawStatusText === void 0 ? void 0 : sanitizeStatusMessage(rawStatusText),
-      headers: res.headers && preparedHeaders ? mergeStagedHeaders(new Headers(res.headers), preparedHeaders) : res.headers || preparedHeaders
+      statusText: res.statusText || preparedRes?.statusText,
+      headers: res.headers && preparedHeaders ? mergeHeaders$1(res.headers, preparedHeaders) : res.headers || preparedHeaders
     });
   }
-  if (val.status >= 400) preparedHeaders = preparedRes?.[kEventResErrHeaders];
-  if (preparedHeaders && !nested && !preparedHeaders.keys().next().done && val.status !== 101) {
-    const stripBody = !!nullBody(event.req.method, val.status);
-    const headers2 = mergeStagedHeaders(new Headers(val.headers), preparedHeaders);
-    return val._withHeaders?.(headers2, stripBody) || new NodeResponse(stripBody ? null : val.body, {
+  if (!preparedHeaders || nested || !val.ok) return val;
+  try {
+    mergeHeaders$1(val.headers, preparedHeaders, val.headers);
+    return val;
+  } catch {
+    return new NodeResponse(nullBody(event.req.method, val.status) ? null : val.body, {
       status: val.status,
       statusText: val.statusText,
-      headers: headers2
+      headers: mergeHeaders$1(val.headers, preparedHeaders)
     });
   }
-  return event.req.method === "HEAD" && val.body !== null ? new NodeResponse(null, {
-    status: val.status,
-    statusText: val.statusText,
-    headers: val.headers
-  }) : val;
+}
+function mergeHeaders$1(base, overrides, target = new Headers(base)) {
+  for (const [name, value] of overrides) if (name === "set-cookie") target.append(name, value);
+  else target.set(name, value);
+  return target;
 }
 const frozen = (name) => (...args) => {
   throw new Error(`Headers are frozen (${name} ${args.join(", ")})`);
@@ -312,11 +234,11 @@ function prepareResponseBody(val, event, config) {
   };
   const valType = typeof val;
   if (valType === "string") return { body: val };
-  if (val instanceof Uint8Array) return {
-    body: val,
-    headers: new Headers({ "content-length": val.byteLength.toString() })
-  };
-  if (val instanceof HTTPResponse || val[kHTTPResponse] === true) return val;
+  if (val instanceof Uint8Array) {
+    event.res.headers.set("content-length", val.byteLength.toString());
+    return { body: val };
+  }
+  if (val instanceof HTTPResponse || val?.constructor?.name === "HTTPResponse") return val;
   if (isJSONSerializable(val, valType)) return {
     body: JSON.stringify(val, void 0, config.debug ? 2 : void 0),
     headers: jsonHeaders
@@ -326,18 +248,18 @@ function prepareResponseBody(val, event, config) {
     headers: jsonHeaders
   };
   if (val instanceof Blob) {
-    const headers2 = new Headers({
+    const headers = new Headers({
       "content-type": val.type,
       "content-length": val.size.toString()
     });
     let filename = val.name;
     if (filename) {
       filename = encodeURIComponent(filename);
-      headers2.set("content-disposition", `filename="${filename}"; filename*=UTF-8''${filename}`);
+      headers.set("content-disposition", `filename="${filename}"; filename*=UTF-8''${filename}`);
     }
     return {
       body: val.stream(),
-      headers: headers2
+      headers
     };
   }
   if (valType === "symbol") return { body: val.toString() };
@@ -348,43 +270,26 @@ function nullBody(method, status) {
   return method === "HEAD" || status === 100 || status === 101 || status === 102 || status === 204 || status === 205 || status === 304;
 }
 function errorResponse(error, debug, errHeaders) {
-  const headers2 = new Headers(jsonHeaders);
-  if (error.headers) mergeStagedHeaders(headers2, error.headers);
-  if (errHeaders) mergeStagedHeaders(headers2, errHeaders);
+  let headers = error.headers ? mergeHeaders$1(jsonHeaders, error.headers) : new Headers(jsonHeaders);
+  if (errHeaders) headers = mergeHeaders$1(headers, errHeaders);
   return new NodeResponse(JSON.stringify({
     ...error.toJSON(),
     stack: debug && error.stack ? error.stack.split("\n").map((l) => l.trim()) : void 0
   }, void 0, debug ? 2 : void 0), {
     status: error.status,
     statusText: error.statusText,
-    headers: headers2
+    headers
   });
 }
-function composeMiddleware(middleware) {
-  let chain = (event, handler) => handler(event);
-  for (let i = middleware.length - 1; i >= 0; i--) {
-    const fn = middleware[i];
-    const inner = chain;
-    chain = (event, handler) => callLayer(fn, event, handler, inner);
-  }
-  return chain;
-}
-function composeHandler(middleware, handler) {
-  const chain = composeMiddleware(middleware);
-  return function _composedHandler(event) {
-    return chain(event, handler);
-  };
-}
 function callMiddleware(event, middleware, handler, index = 0) {
-  return index === middleware.length ? handler(event) : callLayer(middleware[index], event, handler, (_event, _handler) => callMiddleware(_event, middleware, _handler, index + 1));
-}
-function callLayer(fn, event, handler, inner) {
+  if (index === middleware.length) return handler(event);
+  const fn = middleware[index];
   let nextCalled;
   let nextResult;
   const next = () => {
     if (nextCalled) return nextResult;
     nextCalled = true;
-    nextResult = inner(event, handler);
+    nextResult = callMiddleware(event, middleware, handler, index + 1);
     return nextResult;
   };
   const ret = fn(event, next);
@@ -396,22 +301,22 @@ function isUnhandledResponse(val) {
 function toRequest(input, options) {
   if (typeof input === "string") {
     let url = input;
-    if (url[0] === "/") url = `http://${safeHost(void 0)}${url}`;
+    if (url[0] === "/") {
+      const host = "localhost";
+      url = `${"http"}://${host}${url}`;
+    }
     return new Request(url, options);
   } else if (input instanceof URL) return new Request(input, options);
   return input;
-}
-function safeHost(host) {
-  return host && !/[/\\?#@\s]/.test(host) ? host : "localhost";
 }
 function defineHandler(input) {
   if (typeof input === "function") return handlerWithFetch(input);
   const handler = input.handler || (input.fetch ? function _fetchHandler(event) {
     return input.fetch(event.req);
   } : NoHandler);
-  const composed = input.middleware?.length && composeHandler(input.middleware, handler);
-  const eventHandler = handlerWithFetch(composed || handler);
-  return Object.assign(eventHandler, input, composed && { fetch: eventHandler.fetch });
+  return Object.assign(handlerWithFetch(input.middleware?.length ? function _handlerMiddleware(event) {
+    return callMiddleware(event, input.middleware, handler);
+  } : handler), input);
 }
 function handlerWithFetch(handler) {
   if ("fetch" in handler) return handler;
@@ -422,43 +327,33 @@ function handlerWithFetch(handler) {
     try {
       return Promise.resolve(toResponse(handler(event), event));
     } catch (error) {
-      return Promise.resolve(toResponse(toError(error), event));
+      return Promise.resolve(toResponse(error, event));
     }
   } });
 }
-// @__NO_SIDE_EFFECTS__
 function defineLazyEventHandler(loader) {
   let handler;
   let promise;
-  const load = () => promise = Promise.resolve(loader()).then(function resolveLazyHandler(r) {
-    const resolved = toEventHandler(r) || toEventHandler(r.default);
-    if (typeof resolved !== "function") throw new TypeError("Invalid lazy handler", { cause: { resolved: r } });
-    return handler = resolved;
-  });
-  const run = (p, event, retry) => p.then((h) => h(event), (error) => {
-    if (promise === p) promise = void 0;
-    if (!retry) throw error;
-    return run(promise || load(), event, false);
-  });
   return defineHandler(function lazyHandler(event) {
-    return handler ? handler(event) : promise ? run(promise, event, true) : run(load(), event, false);
+    return handler ? handler(event) : (promise ??= Promise.resolve(loader()).then(function resolveLazyHandler(r) {
+      handler = toEventHandler(r) || toEventHandler(r.default);
+      if (typeof handler !== "function") throw new TypeError("Invalid lazy handler", { cause: { resolved: r } });
+      return handler;
+    })).then((r) => r(event));
   });
 }
 function toEventHandler(handler) {
   if (typeof handler === "function") return handler;
-  if (typeof handler?.handler === "function" && handler.constructor?.["~h3"]) return handler.handler;
+  if (typeof handler?.handler === "function") return handler.handler;
   if (typeof handler?.fetch === "function") return function _fetchHandler(event) {
     return handler.fetch(event.req);
   };
 }
 const NoHandler = () => kNotFound;
 var H3Core = class {
-  static "~h3" = true;
   config;
   "~middleware";
   "~routes" = [];
-  "~dispatch";
-  "~composed";
   constructor(config = {}) {
     this["~middleware"] = [];
     this.config = config;
@@ -474,16 +369,14 @@ var H3Core = class {
       event.context.params = route.params;
       event.context.matchedRoute = route.data;
     }
-    return (this["~dispatch"] ??= createDispatcher(this))(event, route);
+    const routeHandler = route?.data.handler || NoHandler;
+    const middleware = this["~getMiddleware"](event, route);
+    return middleware.length > 0 ? callMiddleware(event, middleware, routeHandler) : routeHandler(event);
   }
   "~request"(request, context) {
     const event = new H3Event(request, context, this);
     let handlerRes;
     try {
-      if (event[kMalformedURL] && !this.config.allowMalformedURL) throw new HTTPError({
-        status: 400,
-        message: "Bad Request"
-      });
       if (this.config.onRequest) {
         const hookRes = this.config.onRequest(event);
         handlerRes = typeof hookRes?.then === "function" ? hookRes.then(() => this.handler(event)) : this.handler(event);
@@ -498,433 +391,15 @@ var H3Core = class {
   "~addRoute"(_route) {
     this["~routes"].push(_route);
   }
-  "~getMiddleware"(_event, _route) {
-    return this["~middleware"];
+  "~getMiddleware"(_event, route) {
+    const routeMiddleware = route?.data.middleware;
+    const globalMiddleware = this["~middleware"];
+    return routeMiddleware ? [...globalMiddleware, ...routeMiddleware] : globalMiddleware;
   }
 };
-function createDispatcher(app) {
-  const notFound = (event) => {
-    if (event.app === app) event[kNotFound] = true;
-    return kNotFound;
-  };
-  if (app["~getMiddleware"] !== H3Core.prototype["~getMiddleware"]) return (event, route) => callMiddleware(event, app["~getMiddleware"](event, route || void 0), routeHandler(route, notFound));
-  const middleware = app["~middleware"];
-  if (middleware.length === 0) return (event, route) => routeHandler(route, notFound)(event);
-  const composed = app["~composed"] ??= composeMiddleware(middleware);
-  return (event, route) => composed(event, routeHandler(route, notFound));
-}
-function routeHandler(route, notFound) {
-  const data = route?.data;
-  if (!data) return notFound;
-  return data.middleware?.length ? data["~composed"] ??= composeHandler(data.middleware, data.handler) : data.handler;
-}
-const DOT_SEGMENT_SRC = String.raw`(?:^|/)(?:\.|%(?:25)*2e){1,2}(?:/|$)`;
-const ENCODED_SEP_SRC = String.raw`%(?:25)*(?:2f|5c)`;
-const ENCODED_SEP_RE_G = /* @__PURE__ */ new RegExp(ENCODED_SEP_SRC, "gi");
-const TRIGGER_RES = /* @__PURE__ */ (() => {
-  const base = String.raw`\\|` + DOT_SEGMENT_SRC;
-  return [
-    new RegExp(base, "i"),
-    new RegExp(`${base}|${ENCODED_SEP_SRC}`, "i"),
-    new RegExp(`${base}|//`, "i"),
-    new RegExp(`${base}|${ENCODED_SEP_SRC}|//`, "i")
-  ];
-})();
-const ENCODED_DOT_RE_G = /%(?:25)*2e/gi;
-function resolveDotSegments(path, opts) {
-  if (path[0] !== "/" || path[1] === "/" || path[1] === "\\") path = "/" + path.replace(/^[/\\]+/, "");
-  if (isCanonicalPath(path, opts)) return path;
-  const decodeSlashes = opts?.decodeSlashes;
-  const mergeSlashes = opts?.mergeSlashes;
-  let normalized = path.includes("\\") ? path.replaceAll("\\", "/") : path;
-  if (decodeSlashes) normalized = normalized.replace(ENCODED_SEP_RE_G, "/");
-  const segments = normalized.split("/");
-  const lastIndex = segments.length - 1;
-  const resolved = [];
-  for (let i = 0; i <= lastIndex; i++) {
-    const segment = segments[i];
-    const normalizedSegment = segment.includes("%") ? segment.replace(ENCODED_DOT_RE_G, ".") : segment;
-    const isDotSegment = normalizedSegment === "." || normalizedSegment === "..";
-    if (normalizedSegment === "..") {
-      if (resolved.length > 1) resolved.pop();
-    } else if (mergeSlashes && normalizedSegment === "" && i > 0 && i < lastIndex) ;
-    else if (!isDotSegment) resolved.push(segment);
-    if (isDotSegment && i === lastIndex) resolved.push("");
-  }
-  return (resolved.join("/") || "/").replace(/^\/+/, "/");
-}
-function isCanonicalPath(path, opts) {
-  return path[0] === "/" && path[1] !== "/" && path[1] !== "\\" && !TRIGGER_RES[(opts?.decodeSlashes ? 1 : 0) | (opts?.mergeSlashes ? 2 : 0)].test(path);
-}
-const CANONICAL_OPTS = { decodeSlashes: true };
-const MERGED_OPTS = {
-  decodeSlashes: true,
-  mergeSlashes: true
-};
-function canonicalPath(pathname) {
-  return resolveDotSegments(pathname, CANONICAL_OPTS);
-}
-function decodedPath(pathname) {
-  let decoded = pathname;
-  for (let pass = 0; hasDecodableEscape(decoded); pass++) {
-    if (pass >= MAX_PASSES) return decoded;
-    const input = pass < EXACT_PASSES ? decoded : flattenNesting(decoded);
-    let next;
-    try {
-      next = decodePreservingSeparators(input);
-    } catch {
-      return input;
-    }
-    if (next === input) return input;
-    decoded = next;
-  }
-  return decoded;
-}
-const PATH_ENCODE_RE = /(?:[\u0000-\u0020"#<>?^`{}]|[^\u0000-\u007E])+/gu;
-function encodedReading(pathname) {
-  return pathname.replace(PATH_ENCODE_RE, (run) => encodeURIComponent(run.replace(/[\uD800-\uDFFF]/gu, "�")));
-}
-const EXACT_PASSES = 8;
-const MAX_PASSES = 24;
-const CHAR_2 = 50;
-const CHAR_5 = 53;
-function needsCanonicalPasses(pathname) {
-  return !isCanonicalPath(pathname, MERGED_OPTS);
-}
-function mergedCanonicalPath(pathname, canonical) {
-  const merged = resolveDotSegments(pathname, MERGED_OPTS);
-  return merged === canonical ? void 0 : merged;
-}
-function hasDecodableEscape(value) {
-  for (let i = value.indexOf("%"); i !== -1; i = value.indexOf("%", i + 1)) {
-    const byte = escapeByte(value, nestingEnd(value, i));
-    if (byte !== 47 && byte !== 92) return true;
-  }
-  return false;
-}
-function flattenNesting(path) {
-  let flat = "";
-  let last = 0;
-  for (let i = path.indexOf("%"); i !== -1; i = path.indexOf("%", i + 1)) {
-    const end = nestingEnd(path, i);
-    if (end === i + 1) continue;
-    const byte = escapeByte(path, end);
-    if (byte === 47 || byte === 92) continue;
-    flat += path.slice(last, i) + (byte === -1 ? "%25" : "%");
-    last = end;
-  }
-  return last === 0 ? path : flat + path.slice(last);
-}
-function nestingEnd(value, index) {
-  let end = index + 1;
-  while (value.charCodeAt(end) === CHAR_2 && value.charCodeAt(end + 1) === CHAR_5) end += 2;
-  return end;
-}
-function escapeByte(value, index) {
-  const high = hexDigit(value.charCodeAt(index));
-  const low = hexDigit(value.charCodeAt(index + 1));
-  return high === -1 || low === -1 ? -1 : high * 16 + low;
-}
-function hexDigit(code) {
-  if (code >= 48 && code <= 57) return code - 48;
-  if (code >= 97 && code <= 102) return code - 87;
-  if (code >= 65 && code <= 70) return code - 55;
-  return -1;
-}
-function recordResets(resets, resetEntries, routeRules, canOverride) {
-  for (const entry of resetEntries) {
-    const rule = routeRules[entry.name];
-    if (!rule || !canOverride?.(entry.route, rule.route)) addReset(resets, entry.name, entry.route);
-  }
-}
-function addReset(resets, name, route) {
-  const routes = resets.get(name);
-  if (!routes) resets.set(name, [route]);
-  else if (!routes.includes(route)) routes.push(route);
-}
-function canReinstate(resetRoutes, route, canOverride) {
-  return !resetRoutes || canOverride !== void 0 && resetRoutes.every((resetRoute) => canOverride(resetRoute, route));
-}
-function mergeMatchedRouteRules(rawLayers, altLayers, canOverride) {
-  if (!altLayers) return resolveLayers(rawLayers);
-  const resets = /* @__PURE__ */ new Map();
-  const routeRules = resolveLayers(rawLayers, resets, canOverride);
-  const resolved = altLayers.map((layers) => layers?.length ? resolveLayers(layers, resets, canOverride) : void 0);
-  for (const rules of resolved) if (rules) unionRules(routeRules, rules, resets, canOverride);
-  return routeRules;
-}
-function unionRules(routeRules, resolved, resets, canOverride) {
-  for (const [name, rule] of Object.entries(resolved)) {
-    const current = routeRules[name];
-    if (current) {
-      if (canOverride && !canOverride(current.route, rule.route)) continue;
-    } else if (!rule.handler?.restricting && !canReinstate(resets.get(name), rule.route, canOverride)) continue;
-    mergeRouteRule(routeRules, name, rule, rule.params);
-  }
-}
-function resolveLayers(layers, resets, canOverride) {
-  const firstData = layers?.[0]?.data;
-  if (firstData && !Array.isArray(firstData)) return resolvePreMergedLayers(layers, resets);
-  const routeRules = emptyRouteRules();
-  let resetEntries;
-  for (const layer of orderedLayers(layers)) for (const entry of layer.data) {
-    if (resets && entry.options === false) (resetEntries ||= []).push(entry);
-    mergeRouteRule(routeRules, entry.name, entry, layer.params);
-  }
-  if (resetEntries) recordResets(resets, resetEntries, routeRules, canOverride);
-  return routeRules;
-}
-function isMergeableObject(value) {
-  return value !== null && typeof value === "object";
-}
-function emptyRouteRules() {
-  return /* @__PURE__ */ Object.create(null);
-}
-function mergeRuleOptions(current, incoming) {
-  return isMergeableObject(current) && isMergeableObject(incoming) ? {
-    ...current,
-    ...incoming
-  } : incoming;
-}
-function orderedLayers(layers) {
-  if (!layers || layers.length < 2) return layers || [];
-  let ordered = layers;
-  for (let i = 1; i < ordered.length; i++) {
-    const layer = ordered[i];
-    const rank = layerRank(layer);
-    let j = i - 1;
-    while (j >= 0 && layerRank(ordered[j]) > rank) {
-      if (ordered === layers) ordered = [...layers];
-      ordered[j + 1] = ordered[j];
-      j--;
-    }
-    if (j + 1 !== i) ordered[j + 1] = layer;
-  }
-  return ordered;
-}
-function layerRank(layer) {
-  return layer.data[0]?.rank ?? 0;
-}
-function resolvePreMergedLayers(rawLayers, resets) {
-  const layers = rawLayers.length < 2 ? rawLayers : [...rawLayers].sort((a, b) => a.data.rank - b.data.rank);
-  const routeRules = emptyRouteRules();
-  const winning = layers[layers.length - 1].data;
-  if (resets && winning.resets) for (const name of winning.resets) addReset(resets, name, winning.route);
-  for (const entry of winning.rules) {
-    const paramRoutes = entry.paramRoutes;
-    let params;
-    for (const layer of layers) {
-      const layerParams = layer.params;
-      if (!layerParams) continue;
-      const layerRoute = layer.data.route;
-      if (paramRoutes ? paramRoutes.includes(layerRoute) : layerRoute === entry.route) params = params ? {
-        ...params,
-        ...layerParams
-      } : layerParams;
-    }
-    routeRules[entry.name] = {
-      route: entry.route,
-      options: entry.options,
-      handler: entry.handler,
-      params
-    };
-  }
-  return routeRules;
-}
-function mergeRouteRule(routeRules, ruleName, rule, params) {
-  const name = ruleName;
-  const currentRule = routeRules[name];
-  if (currentRule) {
-    if (rule.options === false) {
-      delete routeRules[name];
-      return;
-    }
-    currentRule.options = mergeRuleOptions(currentRule.options, rule.options);
-    currentRule.route = rule.route;
-    if (currentRule.params || params) currentRule.params = {
-      ...currentRule.params,
-      ...params
-    };
-  } else if (rule.options !== false) routeRules[name] = {
-    route: rule.route,
-    options: rule.options,
-    handler: rule.handler,
-    params
-  };
-}
-const headers = {
-  order: -1,
-  handler: (m) => {
-    const entries = Object.entries(m.options || {});
-    return async function headersRouteRule(event, next) {
-      let result;
-      try {
-        result = await next();
-      } catch (error) {
-        setRuleHeaders(event, entries, error);
-        throw error;
-      }
-      setRuleHeaders(event, entries, result);
-      return result;
-    };
-  }
-};
-function setRuleHeaders(event, entries, outcome) {
-  const own = outcome instanceof Error && outcome.name === "HTTPError" && outcome.status > 99 ? outcome.headers : void 0;
-  for (const [key, value] of entries) {
-    event.res.headers.set(key, value);
-    if (!own?.has(key)) event.res.errHeaders.set(key, value);
-  }
-}
-function alternatePathReadings(pathname) {
-  const recase = pathname.includes("%") && !isNonCanonicalPathname(pathname);
-  const upper = recase ? recaseEscapes(pathname, true) : pathname;
-  const lower = recase ? recaseEscapes(pathname, false) : pathname;
-  const decoded = decodedPath(pathname);
-  const encoded = encodedReading(decoded);
-  const lowerEncoded = recaseEscapes(encoded, false);
-  if (upper === pathname && lower === pathname && decoded === pathname && encoded === pathname && lowerEncoded === pathname && !needsCanonicalPasses(pathname)) return;
-  const readings = [];
-  pushReading(readings, pathname, upper);
-  pushReading(readings, pathname, lower);
-  const spellings = [pathname];
-  for (const spelling of [
-    encoded,
-    lowerEncoded,
-    decoded
-  ]) if (!spellings.includes(spelling)) spellings.push(spelling);
-  for (const spelling of spellings) {
-    if (!needsCanonicalPasses(spelling)) {
-      pushReading(readings, pathname, spelling);
-      continue;
-    }
-    const canonical = canonicalPath(spelling);
-    pushReading(readings, pathname, canonical);
-    const merged = mergedCanonicalPath(spelling, canonical);
-    if (merged !== void 0) pushReading(readings, pathname, merged);
-  }
-  return readings.length > 0 ? readings : void 0;
-}
-const ESCAPE_RE_G = /%[\da-f]{2}/gi;
-function recaseEscapes(path, upper) {
-  return path.includes("%") ? path.replace(ESCAPE_RE_G, (escape) => upper ? escape.toUpperCase() : escape.toLowerCase()) : path;
-}
-function pushReading(readings, pathname, reading) {
-  if (reading !== pathname && !readings.includes(reading)) readings.push(reading);
-}
-const WHOLE_PARAM_SEGMENT_RE = /^:[A-Za-z_]\w*[?+*]?$/;
-const CONCRETE_SEGMENT_RE = /^[^:*(){}\\]+$/;
-const DOT_SEGMENT_RE = /(?:^|\/)(?:\.|%2e){1,2}(?:\/|$)/i;
-const GROUP_RE = /[{}]/;
-const canOverrideRouteShape = (currentRoute, incomingRoute) => {
-  if (DOT_SEGMENT_RE.test(currentRoute) || DOT_SEGMENT_RE.test(incomingRoute)) return false;
-  if (currentRoute === incomingRoute) return true;
-  if (GROUP_RE.test(currentRoute) || GROUP_RE.test(incomingRoute)) return false;
-  const current = currentRoute.split("/");
-  const incoming = incomingRoute.split("/");
-  for (let i = 0; i < current.length; i++) {
-    const cur = current[i];
-    if (cur === "**") return i === current.length - 1 && incoming.length > i && !current.slice(1, i).includes("");
-    const inc = incoming[i];
-    if (inc === void 0) return false;
-    if (cur === inc) continue;
-    if ((cur === "*" || WHOLE_PARAM_SEGMENT_RE.test(cur)) && CONCRETE_SEGMENT_RE.test(inc)) continue;
-    return false;
-  }
-  return current.length === incoming.length;
-};
-function createMatcherFromFind(findRouteRules, canOverride = canOverrideRouteShape) {
-  return (method, pathname) => {
-    const rawLayers = findRouteRules(method, pathname);
-    let altLayers;
-    let hasAltMatch = false;
-    const readings = alternatePathReadings(pathname);
-    if (readings) {
-      altLayers = [];
-      for (const reading of readings) {
-        const layers = findRouteRules(method, reading);
-        if (layers?.length) hasAltMatch = true;
-        altLayers.push(layers);
-      }
-    }
-    if (!rawLayers?.length && !hasAltMatch) return {
-      routeRules: {},
-      matchedRules: {},
-      routeRuleMiddleware: []
-    };
-    const matchedRules = mergeMatchedRouteRules(rawLayers, altLayers, canOverride);
-    return {
-      routeRules: toRouteRules(matchedRules),
-      matchedRules,
-      routeRuleMiddleware: buildRouteRuleMiddleware(matchedRules)
-    };
-  };
-}
-function toRouteRules(matchedRules) {
-  const routeRules = /* @__PURE__ */ Object.create(null);
-  for (const name in matchedRules) routeRules[name] = matchedRules[name].options;
-  return routeRules;
-}
-function buildRouteRuleMiddleware(matchedRules) {
-  const routeRuleMiddleware = [];
-  const rules = Object.entries(matchedRules);
-  if (rules.length > 1) rules.sort(compareRuleOrder);
-  for (const [, rule] of rules) {
-    if (!rule.handler) continue;
-    routeRuleMiddleware.push(rule.handler.handler(rule));
-  }
-  return routeRuleMiddleware;
-}
-function memoizeRouteRulesMatcher(matcher, opts) {
-  const max = 1024;
-  const memo = /* @__PURE__ */ new Map();
-  let hand;
-  const evict = () => {
-    for (; ; ) {
-      let next = hand?.next();
-      if (!next || next.done) {
-        hand = memo.values();
-        next = hand.next();
-        if (next.done) return;
-      }
-      const entry = next.value;
-      if (entry.visited) entry.visited = false;
-      else {
-        memo.delete(entry.key);
-        return;
-      }
-    }
-  };
-  return (method, pathname) => {
-    const key = method + " " + pathname;
-    const entry = memo.get(key);
-    if (entry) {
-      entry.visited = true;
-      return entry.result;
-    }
-    const result = matcher(method, pathname);
-    if (memo.size >= max) evict();
-    memo.set(key, {
-      key,
-      result,
-      visited: false
-    });
-    return result;
-  };
-}
-const compareRuleOrder = (a, b) => orderWeight(a[1].handler) - orderWeight(b[1].handler) || (a[0] < b[0] ? -1 : 1);
-function orderWeight(handler) {
-  return handler?.order ?? 0;
-}
 export {
   HTTPError as H,
-  defineLazyEventHandler as a,
-  H3Core as b,
-  createMatcherFromFind as c,
-  defineHandler as d,
-  composeMiddleware as e,
-  toRequest as f,
-  headers as h,
-  memoizeRouteRulesMatcher as m,
-  toEventHandler as t
+  H3Core as a,
+  defineLazyEventHandler as d,
+  toRequest as t
 };

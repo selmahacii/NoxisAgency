@@ -1,35 +1,17 @@
-import { H as HTTPError, f as toRequest } from "../_libs/h3.mjs";
+import { H as HTTPError, t as toRequest } from "../_libs/h3.mjs";
 import "../_libs/rou3.mjs";
 import "../_libs/srvx.mjs";
 import "node:stream";
-function lazyService(name, loader) {
-  let mod;
-  return {
-    fetch(req) {
-      if (mod) {
-        return mod.fetch(req);
-      }
-      return loader().then((_mod) => {
-        const m = typeof _mod.default?.fetch === "function" ? _mod.default : _mod;
-        if (typeof m.fetch !== "function") {
-          throw new TypeError(`[nitro] Service "${name}" entry does not export a \`fetch\` handler.`);
-        }
-        mod ??= m;
-        return m.fetch(req);
-      });
-    }
-  };
+function fetchViteEnv(viteEnvName, input, init) {
+  const envs = globalThis.__nitro_vite_envs__ || {};
+  const viteEnv = envs[viteEnvName];
+  if (!viteEnv) {
+    throw HTTPError.status(404);
+  }
+  return Promise.resolve(viteEnv.fetch(toRequest(input, init)));
 }
-const services = {
-  ["ssr"]: lazyService("ssr", () => import("../_ssr/index.mjs"))
-};
-function fetchService(name, input, init) {
-  const service = services[name];
-  if (!service) throw HTTPError.status(404);
-  return Promise.resolve(service.fetch(toRequest(input, init)));
-}
-function ssrRenderer(event) {
-  return fetchService("ssr", event.req);
+function ssrRenderer({ req }) {
+  return fetchViteEnv("ssr", req);
 }
 export {
   ssrRenderer as default
