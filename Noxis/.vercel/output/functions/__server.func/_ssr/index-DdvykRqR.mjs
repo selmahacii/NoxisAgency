@@ -1,8 +1,8 @@
 import { j as jsxRuntimeExports, r as reactExports } from "../_libs/react.mjs";
-import { L as Layout } from "./Layout-fH-TuaKl.mjs";
+import { L as Layout } from "./Layout-C4s3ZxiZ.mjs";
 import { L as Link } from "../_libs/tanstack__react-router.mjs";
-import { P as Process, F as Faq, C as CallToAction, W as Words, R as Reveal } from "./Sections-tIp1WM8N.mjs";
-import { u as useI18n, p as projects, a as serviceById, s as services } from "./router-Bfga5bar.mjs";
+import { P as Process, F as Faq, C as CallToAction, W as Words, R as Reveal } from "./Sections-CHeR39t9.mjs";
+import { u as useI18n, p as projects, a as serviceById, s as services } from "./router-CJagukiI.mjs";
 import { s as scroll, a as animate, u as useMotionValue, b as useSpring, m as motion } from "../_libs/framer-motion.mjs";
 import { A as ArrowUpRight } from "../_libs/lucide-react.mjs";
 import "../_libs/tanstack__router-core.mjs";
@@ -76,7 +76,7 @@ function Hero() {
     ] }) })
   ] });
 }
-const picked = ["el-huyam", "teinte", "rivage", "cadence", "suivi-chantier", "materiaux-en-ligne", "residences"];
+const picked = ["el-huyam", "az-confort", "teinte", "rivage", "cadence", "suivi-chantier", "materiaux-en-ligne", "residences"];
 function Showcase() {
   const { tr } = useI18n();
   const list = picked.map((slug) => projects.find((p) => p.slug === slug));

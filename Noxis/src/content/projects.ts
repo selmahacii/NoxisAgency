@@ -2,6 +2,9 @@ import type { ServiceId, Text } from "./services";
 import elhuyam1 from "@/assets/site/elhuyam1.webp";
 import elhuyam2 from "@/assets/site/elhuyam2.webp";
 import elhuyam3 from "@/assets/site/elhuyam3.webp";
+import azconfort1 from "@/assets/site/azconfort1.webp";
+import azconfort2 from "@/assets/site/azconfort2.webp";
+import azconfort3 from "@/assets/site/azconfort3.webp";
 import teinte1 from "@/assets/site/teinte1.webp";
 import teinte2 from "@/assets/site/teinte2.webp";
 import teinte3 from "@/assets/site/teinte3.webp";
@@ -84,6 +87,25 @@ export const projects: Project[] = [
     ],
     images: [elhuyam1, elhuyam2, elhuyam3],
     site: "https://elhuyam.com",
+  },
+  {
+    slug: "az-confort",
+    service: "ecommerce",
+    title: { fr: "AZ Confort", ar: "AZ Confort" },
+    summary: { fr: "Boutique en ligne d’accessoires de voyage, livrés dans les 58 wilayas.", ar: "متجر إلكتروني لمستلزمات السفر مع التوصيل إلى 58 ولاية." },
+    problem: { fr: "Vendre des accessoires de voyage partout en Algérie, avec le choix de la couleur et une commande simple.", ar: "بيع مستلزمات السفر في كل الجزائر مع اختيار اللون وطلب بسيط." },
+    features: [
+      { fr: "Fiche produit avec choix de couleur", ar: "صفحة المنتج مع اختيار اللون" },
+      { fr: "Commande rapide et paiement à la livraison", ar: "طلب سريع والدفع عند الاستلام" },
+      { fr: "Suivi de commande", ar: "تتبع الطلبية" },
+    ],
+    value: [
+      { fr: "Les prix et les remises sont visibles", ar: "الأسعار والتخفيضات ظاهرة" },
+      { fr: "La boutique a sa propre adresse", ar: "للمتجر عنوانه الخاص" },
+      { fr: "Commander se fait depuis le téléphone", ar: "الطلب يتم من الهاتف" },
+    ],
+    images: [azconfort1, azconfort2, azconfort3],
+    site: "https://azconfort.azghub.com",
   },
   {
     slug: "teinte",

@@ -80,7 +80,7 @@ function RootShell({ children }) {
     ] })
   ] });
 }
-const $$splitComponentImporter$4 = () => import("./services-h4vkbXgv.mjs");
+const $$splitComponentImporter$4 = () => import("./services-DLYyWb00.mjs");
 const Route$4 = createFileRoute("/services")({
   component: lazyRouteComponent($$splitComponentImporter$4, "component"),
   head: () => ({
@@ -163,7 +163,7 @@ const services = [
   }
 ];
 const serviceById = (id) => services.find((s) => s.id === id);
-const $$splitComponentImporter$3 = () => import("./contact-B0rAddyC.mjs");
+const $$splitComponentImporter$3 = () => import("./contact-BKeL0Cbm.mjs");
 const Route$3 = createFileRoute("/contact")({
   component: lazyRouteComponent($$splitComponentImporter$3, "component"),
   validateSearch: (search) => {
@@ -181,7 +181,7 @@ const Route$3 = createFileRoute("/contact")({
     }]
   })
 });
-const $$splitComponentImporter$2 = () => import("./index-BLW0_hrP.mjs");
+const $$splitComponentImporter$2 = () => import("./index-DdvykRqR.mjs");
 const Route$2 = createFileRoute("/")({
   component: lazyRouteComponent($$splitComponentImporter$2, "component"),
   head: () => ({
@@ -193,7 +193,7 @@ const Route$2 = createFileRoute("/")({
     }]
   })
 });
-const $$splitComponentImporter$1 = () => import("./work.index-DY1COa5f.mjs");
+const $$splitComponentImporter$1 = () => import("./work.index-1W6CkX8V.mjs");
 const Route$1 = createFileRoute("/work/")({
   component: lazyRouteComponent($$splitComponentImporter$1, "component"),
   validateSearch: (search) => {
@@ -214,6 +214,9 @@ const Route$1 = createFileRoute("/work/")({
 const elhuyam1 = "/assets/elhuyam1-DmLiScWL.webp";
 const elhuyam2 = "/assets/elhuyam2-B1koq3Iy.webp";
 const elhuyam3 = "/assets/elhuyam3-XB1BhrSE.webp";
+const azconfort1 = "/assets/azconfort1-B6yAUF7h.webp";
+const azconfort2 = "/assets/azconfort2-BKyXHQXd.webp";
+const azconfort3 = "/assets/azconfort3-CBQQbyK9.webp";
 const teinte1 = "/assets/teinte1-DTAxEfRM.webp";
 const teinte2 = "/assets/teinte2-D1qy6EzR.webp";
 const teinte3 = "/assets/teinte3-Q16yDt99.webp";
@@ -266,6 +269,25 @@ const projects = [
     ],
     images: [elhuyam1, elhuyam2, elhuyam3],
     site: "https://elhuyam.com"
+  },
+  {
+    slug: "az-confort",
+    service: "ecommerce",
+    title: { fr: "AZ Confort", ar: "AZ Confort" },
+    summary: { fr: "Boutique en ligne d’accessoires de voyage, livrés dans les 58 wilayas.", ar: "متجر إلكتروني لمستلزمات السفر مع التوصيل إلى 58 ولاية." },
+    problem: { fr: "Vendre des accessoires de voyage partout en Algérie, avec le choix de la couleur et une commande simple.", ar: "بيع مستلزمات السفر في كل الجزائر مع اختيار اللون وطلب بسيط." },
+    features: [
+      { fr: "Fiche produit avec choix de couleur", ar: "صفحة المنتج مع اختيار اللون" },
+      { fr: "Commande rapide et paiement à la livraison", ar: "طلب سريع والدفع عند الاستلام" },
+      { fr: "Suivi de commande", ar: "تتبع الطلبية" }
+    ],
+    value: [
+      { fr: "Les prix et les remises sont visibles", ar: "الأسعار والتخفيضات ظاهرة" },
+      { fr: "La boutique a sa propre adresse", ar: "للمتجر عنوانه الخاص" },
+      { fr: "Commander se fait depuis le téléphone", ar: "الطلب يتم من الهاتف" }
+    ],
+    images: [azconfort1, azconfort2, azconfort3],
+    site: "https://azconfort.azghub.com"
   },
   {
     slug: "teinte",
@@ -541,7 +563,7 @@ const projects = [
     images: [epicerie1, epicerie2]
   }
 ];
-const $$splitComponentImporter = () => import("./work._slug-DqaPndbW.mjs");
+const $$splitComponentImporter = () => import("./work._slug-499sV0KN.mjs");
 const Route = createFileRoute("/work/$slug")({
   component: lazyRouteComponent($$splitComponentImporter, "component"),
   loader: ({

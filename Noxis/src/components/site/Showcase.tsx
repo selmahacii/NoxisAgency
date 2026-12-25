@@ -7,7 +7,7 @@ import { projects } from "@/content/projects";
 import { serviceById } from "@/content/services";
 import { useI18n } from "@/lib/i18n";
 
-const picked = ["el-huyam", "teinte", "rivage", "cadence", "suivi-chantier", "materiaux-en-ligne", "residences"];
+const picked = ["el-huyam", "az-confort", "teinte", "rivage", "cadence", "suivi-chantier", "materiaux-en-ligne", "residences"];
 
 /** Liste de réalisations : au survol, l'aperçu suit le pointeur. */
 export function Showcase() {
