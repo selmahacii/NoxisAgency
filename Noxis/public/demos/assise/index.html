@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230f6b52%22%2F%3E%3Cpath%20d%3D%22M9%208h14v4H9zM6%2014h9v4H6zM17%2014h9v4h-9zM9%2020h14v4H9z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
 <title>Assise, gestion de chantiers BTP | Concept Noxis Studio</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -201,7 +202,7 @@ const PAGES={
 function render(){
  const page=PAGES[location.hash.slice(1)]?location.hash.slice(1):'vue', m=model(S.site);
  const count={achats:S.orders.filter(o=>o.st==='À valider').length,reserves:S.reserves.filter(r=>r.st!=='Levée').length};
- $('#nav').innerHTML='<b>Assise</b>'+Object.entries(PAGES).map(([k,v])=>`<a href="#${k}" ${k===page?'aria-current="page"':''}><span>${v[0].split(' et ')[0]}</span>${count[k]?`<span>${count[k]}</span>`:''}</a>`).join('')+'<small>Concept Noxis Studio. Données fictives.</small>';
+ $('#nav').innerHTML='<b><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" style="vertical-align:-.28em;margin-inline-end:.4em"><rect width="32" height="32" rx="7" fill="#0f6b52"/><path d="M9 8h14v4H9zM6 14h9v4H6zM17 14h9v4h-9zM9 20h14v4H9z" fill="#fff"/></svg>Assise</b>'+Object.entries(PAGES).map(([k,v])=>`<a href="#${k}" ${k===page?'aria-current="page"':''}><span>${v[0].split(' et ')[0]}</span>${count[k]?`<span>${count[k]}</span>`:''}</a>`).join('')+'<small>Concept Noxis Studio. Données fictives.</small>';
  $('#title').textContent=PAGES[page][0];
  $('#site').innerHTML=SITES.map(s=>`<option value="${s.id}" ${s.id===S.site?'selected':''}>${s.name}</option>`).join('');
  $('#view').innerHTML=(['achats','equipes','reserves','journal'].includes(page)&&S.site!=='nakhil'?'<p class="mute">Dans cette démonstration, le suivi quotidien est celui de la résidence de Chéraga.</p>':'')+PAGES[page][1](m);

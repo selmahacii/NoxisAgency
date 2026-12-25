@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rouage, GMAO industrielle | Concept Noxis Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e8590c'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fff' stroke-width='4.5' stroke-dasharray='4.7 2.37'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23fff'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f3f5;--card:#fff;--ink:#161b22;--mute:#667085;--line:#e0e3e8;--side:#121821;--sideink:#b7c0cc;--acc:#e8590c;--accsoft:#fdeee4;--ok:#0b7a53;--oksoft:#e1f2ea;--amb:#8a5b00;--ambsoft:#fcefcb;--red:#c0271b;--redsoft:#fbe6e4;--white:#fff;--f:'IBM Plex Sans','IBM Plex Sans Arabic',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:clip}
+body{font:13.5px/1.45 var(--f);background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:var(--sideink);padding:16px 10px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:3px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--white);font-size:20px;font-weight:600;padding:0 8px 18px}
+aside a{color:inherit;text-decoration:none;padding:9px 10px;border-radius:5px;display:flex;justify-content:space-between;gap:10px}
+aside a[aria-current]{background:var(--acc);color:var(--white)}
+aside small{margin-top:auto;padding:0 10px;opacity:.7}
+.top{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:var(--card);border-bottom:1px solid var(--line);padding:11px 22px}
+h1{font-size:18px;font-weight:600}h2{font-size:14px;font-weight:600;margin-bottom:10px}
+main{padding:18px 22px 40px;display:grid;gap:14px;align-content:start;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+.kpi span{color:var(--mute);display:block}.kpi strong{display:block;font-size:24px;font-weight:600;margin:2px 0}
+[dir=rtl] .kpi strong{direction:ltr;text-align:right}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:start;font-weight:500;color:var(--mute);padding:6px 10px;border-bottom:1px solid var(--line)}
+td{padding:8px 10px;border-bottom:1px solid var(--line)}
+tr.click{cursor:pointer}tr.click:hover td,tr.sel td{background:var(--accsoft)}
+.tag{display:inline-block;padding:1px 8px;border-radius:4px;font-weight:500;background:var(--bg)}
+.ok{background:var(--oksoft);color:var(--ok)}.warn{background:var(--ambsoft);color:var(--amb)}.bad{background:var(--redsoft);color:var(--red)}
+.mute{color:var(--mute)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:5px;padding:7px 13px;cursor:pointer;min-height:34px}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--white);font-weight:500}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.health{display:inline-flex;align-items:center;gap:7px}
+.health i{width:80px;height:6px;background:var(--line);border-radius:3px;overflow:hidden;display:block}.health b{display:block;height:100%}
+ul.list{list-style:none}ul.list li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:center}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.col h2{display:flex;justify-content:space-between}
+.ot{display:block;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.ot.sel{border-color:var(--acc);border-width:2px}
+label.step{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer;align-items:flex-start}
+label.step input{width:18px;height:18px;accent-color:var(--acc)}
+.plan{display:grid;grid-template-columns:minmax(170px,1.4fr) repeat(12,minmax(34px,1fr));gap:3px;min-width:640px;align-items:center}
+.plan span{height:28px;border-radius:4px;background:var(--bg);display:grid;place-items:center;font-size:12px}
+.plan span.due{background:var(--accsoft);color:var(--acc);font-weight:600}.plan span.late{background:var(--red);color:var(--white)}
+.plan b{font-weight:500;font-size:12px;color:var(--mute)}
+svg text{font:11px var(--f);fill:var(--mute)}
+@media(max-width:1000px){.two,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px}.logo{padding:6px 8px}aside small{display:none}aside a{white-space:nowrap}main,.top{padding-inline:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside id="nav"></aside>
+<div style="min-width:0">
+  <div class="top"><h1 id="title"></h1><div class="row"><span class="mute" id="plant"></span><button class="btn" id="lang"></button><button class="btn" id="reset"></button></div></div>
+  <main id="view"></main>
+</div>
+</div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+let LANG=new URLSearchParams(location.search).get('lang')||(()=>{try{return localStorage.getItem('rouage-lang')}catch(e){}})()||'fr';
+const L=(fr,ar)=>LANG==='ar'?ar:fr, P=x=>L(x[0],x[1]);
+const nf=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}).format(n);
+const DA=n=>nf(Math.round(n))+' '+L('DA','دج');
+const LOGO='<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--acc)"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="4.5" stroke-dasharray="4.7 2.37"/><circle cx="16" cy="16" r="3" fill="#fff"/></svg>';
+
+const ASSETS=[
+ {id:'CMP-02',n:['Compresseur à vis 55 kW','ضاغط لولبي 55 كيلوواط'],zone:['Utilités','المرافق'],crit:'A',h:88,mtbf:410,mttr:5.2,temp:78},
+ {id:'REM-01',n:['Remplisseuse rotative','آلة التعبئة الدوارة'],zone:['Ligne 1','الخط 1'],crit:'A',h:91,mtbf:520,mttr:3.1,temp:42},
+ {id:'ETQ-01',n:['Étiqueteuse','آلة وضع الملصقات'],zone:['Ligne 1','الخط 1'],crit:'B',h:64,mtbf:190,mttr:1.8,temp:51},
+ {id:'SOU-01',n:['Souffleuse PET','آلة نفخ القارورات'],zone:['Ligne 1','الخط 1'],crit:'A',h:79,mtbf:300,mttr:4.4,temp:66},
+ {id:'CHD-01',n:['Chaudière vapeur 2 t/h','مرجل بخار 2 طن/سا'],zone:['Utilités','المرافق'],crit:'A',h:94,mtbf:900,mttr:6,temp:171},
+ {id:'CVY-03',n:['Convoyeur à bouteilles','ناقل القارورات'],zone:['Ligne 2','الخط 2'],crit:'C',h:83,mtbf:260,mttr:1.1,temp:39}];
+const PARTS=[
+ {id:'RLT-6310',n:['Roulement 6310-2RS','مدحرج 6310-2RS'],q:2,min:4,pu:6800,for:'CMP-02'},
+ {id:'FLT-AIR',n:['Filtre à air compresseur','مصفاة هواء الضاغط'],q:6,min:3,pu:4200,for:'CMP-02'},
+ {id:'JNT-R12',n:['Kit joints de remplissage','طقم فواصل التعبئة'],q:3,min:2,pu:18500,for:'REM-01'},
+ {id:'CRR-B64',n:['Courroie crantée B64','سير مسنن B64'],q:1,min:3,pu:2900,for:'ETQ-01'},
+ {id:'RES-2KW',n:['Résistance de chauffe 2 kW','مقاومة تسخين 2 كيلوواط'],q:9,min:6,pu:3600,for:'SOU-01'}];
+const PLAN=[['CMP-02',['Vidange et filtres','تغيير الزيت والمصافي'],[2,6,10]],['REM-01',['Contrôle des joints','فحص الفواصل'],[0,4,8]],['ETQ-01',['Tension des courroies','شد السيور'],[1,3,5,7,9,11]],['SOU-01',['Lampes et résistances','المصابيح والمقاومات'],[3,9]],['CHD-01',['Contrôle réglementaire','المراقبة القانونية'],[5]],['CVY-03',['Graissage des paliers','تشحيم المحامل'],[0,2,4,6,8,10]]];
+const STEPS=[['Consigner la machine et vérifier l’absence d’énergie','عزل الآلة والتأكد من غياب الطاقة'],['Déposer le carter et l’accouplement','نزع الغطاء وأداة الربط'],['Remplacer les pièces prévues','استبدال القطع المحددة'],['Contrôler l’alignement','فحص المحاذاة'],['Essai en charge et relevé des vibrations','تجربة تحت الحمل وقياس الاهتزاز']];
+const TECHS=[['A. Meziane','أ. مزيان'],['S. Haddad','س. حداد'],['M. Kaci','م. قاسي']];
+const fresh=()=>({drift:false,sel:'OT-2041',asset:'CMP-02',ots:[
+ {id:'OT-2041',a:'ETQ-01',t:['Étiquettes décalées, courroie à remplacer','الملصقات منحرفة، يجب تغيير السير'],type:'cor',st:'doing',tech:1,part:'CRR-B64',nb:1,done:[1,1,0,0,0],age:1},
+ {id:'OT-2040',a:'REM-01',t:['Contrôle mensuel des joints','الفحص الشهري للفواصل'],type:'prev',st:'todo',tech:0,part:'JNT-R12',nb:1,done:[0,0,0,0,0],age:2},
+ {id:'OT-2039',a:'SOU-01',t:['Température instable au four','حرارة الفرن غير مستقرة'],type:'cor',st:'todo',tech:2,part:'RES-2KW',nb:2,done:[0,0,0,0,0],age:4},
+ {id:'OT-2038',a:'CHD-01',t:['Purge et contrôle de sécurité','التصريف وفحص السلامة'],type:'prev',st:'done',tech:0,part:null,nb:0,done:[1,1,1,1,1],age:6}]});
+let S;try{S=JSON.parse(localStorage.getItem('rouage'))||fresh()}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem('rouage',JSON.stringify(S));localStorage.setItem('rouage-lang',LANG)}catch(e){}};
+
+/* Vibration en mm/s sur 30 jours, seuil d'alerte 4,5 */
+const series=()=>Array.from({length:30},(_,i)=>+(2.1+Math.sin(i*1.7)*.18+Math.cos(i*.9)*.12+(i>17?(i-17)*(S.drift?.27:.035):0)).toFixed(2));
+const vib=()=>series()[29];
+const repaired=()=>S.ots.some(o=>o.auto&&o.st==='done');
+const health=a=>{let h=a.h;if(a.id==='CMP-02'&&S.drift&&!repaired())h=47;S.ots.filter(o=>o.a===a.id&&o.st==='done'&&o.id!=='OT-2038').forEach(()=>h=Math.min(97,h+22));return h};
+const tone=h=>h>=80?'ok':h>=60?'warn':'bad';
+const gauge=h=>`<span class="health"><i><b class="${tone(h)}" style="width:${h}%;background:currentColor"></b></i>${h}</span>`;
+const asset=id=>ASSETS.find(a=>a.id===id);
+const kpi=(l,v,s)=>`<div class="card kpi"><span>${l}</span><strong>${v}</strong><small class="mute">${s}</small></div>`;
+const table=(h,r)=>`<div class="scroll"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r}</tbody></table></div>`;
+const TYPE={prev:['Préventif','وقائي'],cor:['Correctif','تصحيحي'],cond:['Conditionnel','حسب الحالة']};
+const ST={todo:['À faire','للإنجاز'],doing:['En cours','قيد الإنجاز'],done:['Terminé','منجز']};
+
+function chart(){
+ const d=series(),W=640,H=210,X=i=>34+i*(W-44)/29,Y=v=>H-22-v*(H-36)/6;
+ const line=d.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+ const over=vib()>4.5;
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="direction:ltr" role="img" aria-label="${L('Vibration sur 30 jours','الاهتزاز خلال 30 يوما')}">${[0,2,4,6].map(v=>`<line x1="34" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="4" y="${Y(v)+4}">${v}</text>`).join('')}<line x1="34" x2="${W-10}" y1="${Y(4.5)}" y2="${Y(4.5)}" stroke="var(--red)" stroke-dasharray="5 4"/><text x="40" y="${Y(4.5)-5}" style="fill:var(--red)">4,5 mm/s</text><path d="${line}" fill="none" stroke="${over?'var(--red)':'var(--ok)'}" stroke-width="2.5"/><circle cx="${X(29)}" cy="${Y(vib())}" r="5" fill="${over?'var(--red)':'var(--ok)'}"/></svg>`;
+}
+
+const PAGES={
+ board:[['Tableau de bord','لوحة القيادة'],()=>{
+  const open=S.ots.filter(o=>o.st!=='done'), low=PARTS.filter((p,i)=>stock(i)<p.min), dispo=S.drift&&!repaired()?91.8:96.4;
+  return `<div class="kpis">${kpi(L('Disponibilité du parc','جاهزية المعدات'),nf(dispo)+' %',L('objectif 95 %','الهدف 95 %'))}${kpi('MTBF',nf(430)+' '+L('h','سا'),L('temps moyen entre pannes','متوسط الوقت بين الأعطال'))}${kpi('MTTR',nf(3.6)+' '+L('h','سا'),L('temps moyen de réparation','متوسط وقت الإصلاح'))}${kpi(L('Ordres ouverts','أوامر مفتوحة'),open.length,L('dont correctifs : ','منها تصحيحية: ')+open.filter(o=>o.type!=='prev').length)}${kpi(L('Part du préventif','حصة الوقائي'),'68 %',L('sur 90 jours','خلال 90 يوما'))}</div>
+  <div class="two"><div class="card"><h2>${L('Santé des équipements','صحة المعدات')}</h2>${table([L('Équipement','المعدة'),L('Zone','المنطقة'),L('Criticité','الأهمية'),L('Santé','الصحة')],[...ASSETS].sort((a,b)=>health(a)-health(b)).map(a=>`<tr class="click" data-asset="${a.id}" tabindex="0"><td><b>${a.id}</b> ${P(a.n)}</td><td>${P(a.zone)}</td><td><span class="tag">${a.crit}</span></td><td class="${tone(health(a))}" style="background:none">${gauge(health(a))}</td></tr>`).join(''))}</div>
+  <div class="card"><h2>${L('À traiter','للمعالجة')}</h2><ul class="list">${S.drift&&!repaired()?`<li><span class="tag bad">${L('Alerte capteur','إنذار المستشعر')}</span><a href="#sensors" style="color:inherit">${L('Vibration anormale sur CMP-02','اهتزاز غير عادي في CMP-02')}</a></li>`:''}${low.map(p=>`<li><span class="tag warn">${L('Stock bas','مخزون منخفض')}</span><a href="#parts" style="color:inherit">${P(p.n)}</a></li>`).join('')}<li><span class="tag">${L('Cette semaine','هذا الأسبوع')}</span><a href="#plan" style="color:inherit">${L('2 gammes préventives à lancer','برنامجان وقائيان للإطلاق')}</a></li></ul></div></div>`}],
+ sensors:[['Surveillance des capteurs','مراقبة المستشعرات'],()=>{
+  const a=asset('CMP-02'),v=vib(),over=v>4.5,o=S.ots.find(o=>o.auto);
+  return `<div class="kpis">${kpi(L('Vibration palier','اهتزاز المحمل'),nf(v)+' mm/s',over?L('au-dessus du seuil','فوق العتبة'):L('normale','عادي'))}${kpi(L('Température','الحرارة'),(over?91:a.temp)+' °C',L('seuil 95 °C','العتبة 95 °م'))}${kpi(L('Courant moteur','تيار المحرك'),(over?109:96)+' A',L('nominal 100 A','الاسمي 100 أمبير'))}${kpi(L('Santé CMP-02','صحة CMP-02'),health(a)+' / 100',P(a.n))}</div>
+  <div class="two"><div class="card"><div class="row" style="justify-content:space-between"><h2>${L('Vibration du palier moteur, 30 jours','اهتزاز محمل المحرك، 30 يوما')}</h2><button class="btn ${S.drift||repaired()?'':'main'}" data-act="drift" ${S.drift||repaired()?'disabled':''}>${L('Simuler une dérive','محاكاة انحراف')}</button></div>${chart()}</div>
+  <div class="card"><h2>${L('Diagnostic proposé','التشخيص المقترح')}</h2>${over?`<p><span class="tag bad">${L('Seuil dépassé','تم تجاوز العتبة')}</span></p><p style="margin:10px 0">${L('Vibration et courant montent ensemble : usure probable du roulement côté accouplement.','الاهتزاز والتيار يرتفعان معا: اهتراء محتمل للمدحرج جهة أداة الربط.')}</p><p class="mute">${L('Pièce conseillée : roulement 6310-2RS, 2 unités.','القطعة المقترحة: مدحرج 6310-2RS، وحدتان.')}</p>${o?`<p style="margin-top:12px"><span class="tag ok">${o.id} ${L('créé automatiquement','أنشئ تلقائيا')}</span></p><p style="margin-top:10px"><button class="btn main" data-open="${o.id}">${L('Ouvrir l’ordre de travail','فتح أمر العمل')}</button></p>`:''}`:`<p class="mute">${L('Aucune anomalie. Les mesures restent sous les seuils.','لا يوجد خلل. القياسات تحت العتبات.')}</p>`}</div></div>`}],
+ orders:[['Ordres de travail','أوامر العمل'],()=>{
+  const o=S.ots.find(x=>x.id===S.sel)||S.ots[0],p=PARTS.find(x=>x.id===o.part),ready=o.done.every(Boolean);
+  return `<div class="two"><div class="cols">${['todo','doing','done'].map(st=>{const l=S.ots.filter(x=>x.st===st);return `<div class="col"><h2><span>${P(ST[st])}</span><span class="mute">${l.length}</span></h2>${l.map(x=>`<button class="ot ${x.id===o.id?'sel':''}" data-ot="${x.id}"><span class="row" style="justify-content:space-between"><b>${x.id}</b><span class="tag ${x.type==='cond'?'bad':x.type==='cor'?'warn':''}">${P(TYPE[x.type])}</span></span><span style="display:block;margin:6px 0">${P(x.t)}</span><small class="mute">${x.a}, ${P(TECHS[x.tech])}</small></button>`).join('')}</div>`}).join('')}</div>
+  <div class="card"><h2>${o.id} · ${o.a}</h2><p>${P(o.t)}</p><p class="mute" style="margin:6px 0 10px">${p?P(p.n)+' × '+o.nb+' ('+DA(p.pu*o.nb)+')':L('Sans pièce','بدون قطع')}</p>${STEPS.map((s,i)=>`<label class="step"><input type="checkbox" data-step="${i}" ${o.done[i]?'checked':''} ${o.st==='done'?'disabled':''}><span>${P(s)}</span></label>`).join('')}<p style="margin-top:12px">${o.st==='done'?`<span class="tag ok">${L('Clôturé, stock mis à jour','مغلق، تم تحديث المخزون')}</span>`:`<button class="btn main" data-act="close" ${ready?'':'disabled'}>${L('Clôturer l’intervention','إغلاق التدخل')}</button>`}</p></div></div>`}],
+ plan:[['Planning préventif','البرنامج الوقائي'],()=>`<div class="card"><h2>${L('12 prochaines semaines','الأسابيع 12 القادمة')}</h2><div class="scroll"><div class="plan"><b></b>${Array.from({length:12},(_,i)=>`<b style="text-align:center">${L('S','أ')}${i+1}</b>`).join('')}${PLAN.map(g=>`<div><b style="color:var(--ink)">${g[0]}</b><br><small class="mute">${P(g[1])}</small></div>${Array.from({length:12},(_,i)=>`<span class="${g[2].includes(i)?(i===0&&g[0]==='REM-01'?'late':'due'):''}">${g[2].includes(i)?'●':''}</span>`).join('')}`).join('')}</div></div><p class="mute" style="margin-top:10px">${L('Orange : gamme planifiée. Rouge : en retard.','برتقالي: مبرمج. أحمر: متأخر.')}</p></div>`],
+ parts:[['Pièces de rechange','قطع الغيار'],()=>`<div class="card">${table([L('Référence','المرجع'),L('Désignation','التعيين'),L('Équipement','المعدة'),L('En stock','المخزون'),L('Seuil','العتبة'),L('Valeur','القيمة'),''],PARTS.map((p,i)=>`<tr><td><b>${p.id}</b></td><td>${P(p.n)}</td><td>${p.for}</td><td><span class="tag ${stock(i)<p.min?'bad':'ok'}">${stock(i)}</span></td><td>${p.min}</td><td>${DA(stock(i)*p.pu)}</td><td>${S['cmd'+i]?`<span class="tag warn">${L('En commande','قيد الطلب')}</span>`:stock(i)<p.min?`<button class="btn" data-buy="${i}">${L('Commander','اطلب')}</button>`:''}</td></tr>`).join(''))}</div>`],
+ analysis:[['Analyse des défaillances','تحليل الأعطال'],()=>{
+  const causes=[[['Usure mécanique','اهتراء ميكانيكي'],38],[['Réglage','ضبط'],21],[['Électrique','كهربائي'],14],[['Lubrification','تشحيم'],11],[['Opérateur','المشغل'],7]];
+  const risk=[['CMP-02',['Grippage du roulement','تعطل المدحرج'],8,6,4],['SOU-01',['Rupture de résistance','انقطاع المقاومة'],6,5,3],['ETQ-01',['Rupture de courroie','انقطاع السير'],4,7,2],['REM-01',['Fuite de joint','تسرب الفاصل'],7,3,3]];
+  return `<div class="two"><div class="card"><h2>${L('Analyse AMDEC','تحليل أنماط الأعطال')}</h2>${table([L('Équipement','المعدة'),L('Défaillance','العطل'),L('Gravité','الخطورة'),L('Fréquence','التواتر'),L('Détection','الكشف'),L('Criticité','الحرجية')],risk.map(r=>{const c=r[2]*r[3]*r[4];return `<tr><td><b>${r[0]}</b></td><td>${P(r[1])}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td><span class="tag ${c>150?'bad':c>80?'warn':'ok'}">${c}</span></td></tr>`}).join(''))}</div>
+  <div class="card"><h2>${L('Causes des arrêts, 90 jours','أسباب التوقف، 90 يوما')}</h2><ul class="list">${causes.map(c=>`<li><span>${P(c[0])}</span><span class="health"><i><b style="width:${c[1]*2.4}%;background:var(--acc)"></b></i>${c[1]} ${L('h','سا')}</span></li>`).join('')}</ul></div></div>`}]
+};
+function stock(i){return PARTS[i].q-S.ots.filter(o=>o.st==='done'&&o.part===PARTS[i].id).reduce((t,o)=>t+o.nb,0)}
+
+function render(){
+ const k=PAGES[location.hash.slice(1)]?location.hash.slice(1):'board';
+ document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
+ const open=S.ots.filter(o=>o.st!=='done').length;
+ $('#nav').innerHTML=`<div class="logo">${LOGO}<span dir="ltr">Rouage</span></div>`+Object.entries(PAGES).map(([id,v])=>`<a href="#${id}" ${id===k?'aria-current="page"':''}><span>${P(v[0])}</span>${id==='orders'?`<span>${open}</span>`:''}</a>`).join('')+`<small>${L('Concept Noxis Studio. Données fictives.','نموذج من Noxis Studio. بيانات افتراضية.')}</small>`;
+ $('#title').textContent=P(PAGES[k][0]);$('#plant').textContent=L('Usine d’embouteillage, Blida','مصنع تعبئة، البليدة');
+ $('#lang').textContent=L('العربية','Français');$('#reset').textContent=L('Réinitialiser','إعادة الضبط');
+ $('#view').innerHTML=PAGES[k][1]();
+}
+const commit=()=>{save();const y=scrollY;render();scrollTo(0,y)};
+$('#lang').onclick=()=>{LANG=LANG==='ar'?'fr':'ar';history.replaceState(null,'',location.pathname+'?lang='+LANG+location.hash);commit()};
+$('#reset').onclick=()=>{S=fresh();commit()};
+$('#view').addEventListener('change',e=>{if(e.target.dataset.step){const o=S.ots.find(x=>x.id===S.sel);o.done[e.target.dataset.step]=e.target.checked?1:0;if(o.st==='todo')o.st='doing';commit()}});
+$('#view').addEventListener('click',e=>{
+ const el=e.target.closest('[data-act],[data-ot],[data-open],[data-buy],[data-asset]');if(!el)return;const d=el.dataset;
+ if(d.ot)S.sel=d.ot;
+ if(d.asset){location.hash=d.asset==='CMP-02'?'sensors':'orders';const o=S.ots.find(o=>o.a===d.asset);if(o)S.sel=o.id}
+ if(d.act==='drift'){S.drift=true;S.ots.unshift({id:'OT-2042',a:'CMP-02',t:['Vibration anormale : remplacer le roulement','اهتزاز غير عادي: استبدال المدحرج'],type:'cond',st:'todo',tech:0,part:'RLT-6310',nb:2,done:[0,0,0,0,0],age:0,auto:true})}
+ if(d.open){S.sel=d.open;location.hash='orders'}
+ if(d.act==='close'){const o=S.ots.find(x=>x.id===S.sel);o.st='done';if(o.auto)S.drift=false}
+ if(d.buy)S['cmd'+d.buy]=true;
+ commit()});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+render();
+</script>
+</body>
+</html>

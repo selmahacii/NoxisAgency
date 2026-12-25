@@ -5,6 +5,9 @@ import elhuyam3 from "@/assets/site/elhuyam3.webp";
 import azconfort1 from "@/assets/site/azconfort1.webp";
 import azconfort2 from "@/assets/site/azconfort2.webp";
 import azconfort3 from "@/assets/site/azconfort3.webp";
+import rouage1 from "@/assets/site/rouage1.webp";
+import rouage2 from "@/assets/site/rouage2.webp";
+import rouage3 from "@/assets/site/rouage3.webp";
 import assise1 from "@/assets/site/assise1.webp";
 import assise2 from "@/assets/site/assise2.webp";
 import assise3 from "@/assets/site/assise3.webp";
@@ -109,6 +112,25 @@ export const projects: Project[] = [
     ],
     images: [azconfort1, azconfort2, azconfort3],
     site: "https://azconfort.azghub.com",
+  },
+  {
+    slug: "rouage",
+    service: "btp",
+    title: { fr: "Rouage, GMAO industrielle", ar: "Rouage، إدارة الصيانة الصناعية" },
+    summary: { fr: "La maintenance d’une usine : capteurs, ordres de travail, préventif et pièces.", ar: "صيانة المصنع: المستشعرات وأوامر العمل والوقائية وقطع الغيار." },
+    problem: { fr: "Les pannes sont découvertes à l’arrêt de la ligne et la pièce manque au moment de réparer.", ar: "الأعطال تُكتشف عند توقف الخط، والقطعة غير متوفرة وقت الإصلاح." },
+    features: [
+      { fr: "Surveillance des capteurs avec seuil d’alerte", ar: "مراقبة المستشعرات مع عتبة إنذار" },
+      { fr: "Ordres de travail avec consignation et liste de contrôle", ar: "أوامر العمل مع العزل وقائمة التحقق" },
+      { fr: "Planning préventif, pièces de rechange et AMDEC", ar: "البرنامج الوقائي وقطع الغيار وتحليل الأعطال" },
+    ],
+    value: [
+      { fr: "Une alerte crée l’ordre de travail", ar: "الإنذار ينشئ أمر العمل" },
+      { fr: "La clôture met le stock à jour", ar: "الإغلاق يحدّث المخزون" },
+      { fr: "Interface en français et en arabe", ar: "واجهة بالفرنسية والعربية" },
+    ],
+    images: [rouage1, rouage2, rouage3],
+    demo: "/demos/rouage/index.html",
   },
   {
     slug: "assise",
