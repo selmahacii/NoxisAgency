@@ -3,123 +3,137 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Teinte — la couleur se porte | Concept Noxis Studio</title>
+<title>Teinte, vêtements et mailles | Concept Noxis Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f2b90c;--ink:#14110d;--paper:#fff9ef;--line:#14110d22;--d:'Anton',Impact,sans-serif;--b:'Inter',system-ui,sans-serif}
+:root{--bg:#fff;--ink:#1c1b19;--mute:#6f6b64;--line:#e6e3de;--soft:#f1efeb;--red:#a3341f;--f:'Figtree',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{overflow-x:clip}
-body{font:16px/1.5 var(--b);background:var(--paper);color:var(--ink)}
-button,a{font:inherit;color:inherit;cursor:pointer}
-button{border:0;background:none}
-a{text-decoration:none}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.hero{height:100svh;min-height:620px;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
-nav{display:flex;justify-content:space-between;align-items:center;padding:18px 4vw;gap:16px;position:relative;z-index:3}
-.logo{font:26px var(--d);letter-spacing:.01em}
-.links{display:flex;gap:28px;font-weight:500}
-.cart{border:1.5px solid var(--ink);border-radius:99px;padding:9px 18px;font-weight:600;min-height:44px}
-.word{font:clamp(96px,23vw,400px)/.86 var(--d);text-align:center;white-space:nowrap;position:absolute;left:0;right:0;top:12%}
-.word span{display:inline-block}
-.shot{position:absolute;left:50%;bottom:0;width:min(440px,70vw);height:74%;margin-left:calc(min(440px,70vw)/-2);border-radius:260px 260px 0 0;overflow:hidden;z-index:2}
-.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.bar{position:absolute;left:3vw;right:3vw;bottom:22px;z-index:3;background:var(--paper);border-radius:18px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:14px 14px 14px 26px;box-shadow:0 20px 50px #0003}
-.bar h1{font:600 19px var(--b)}
-.tabs{display:flex;gap:4px;background:var(--line);border-radius:99px;padding:4px}
-.tabs button{position:relative;padding:9px 20px;border-radius:99px;font-weight:600;min-height:44px}
-.tabs i{position:absolute;inset:0;background:var(--ink);border-radius:99px}
-.tabs span{position:relative}
-.tabs [aria-selected=true]{color:var(--paper)}
-.buy{display:flex;justify-content:flex-end;align-items:center;gap:18px}
-.buy p{text-align:right;line-height:1.3}
-.btn{background:var(--ink);color:var(--paper);border-radius:12px;padding:13px 22px;font-weight:600;white-space:nowrap;min-height:48px}
-.ticker{background:var(--ink);color:var(--paper);overflow:hidden;white-space:nowrap;padding:14px 0;font:34px var(--d)}
-.ticker div{display:inline-block}
-.ticker span{padding:0 34px}
-section{max-width:1320px;margin:0 auto;padding:110px 4vw}
-h2{font:clamp(44px,7vw,104px)/.95 var(--d);margin-bottom:44px}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.card figure{aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:var(--line);position:relative}
-.card img{width:100%;height:100%;object-fit:cover}
-.add{position:absolute;left:12px;right:12px;bottom:12px;background:var(--paper);border-radius:10px;padding:11px;font-weight:600;min-height:44px}
-.card h3{font:600 17px var(--b);margin-top:14px}
-.card p{display:flex;justify-content:space-between;gap:8px}
-.looks{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:end}
-.looks img{width:100%;border-radius:16px;object-fit:cover;aspect-ratio:4/5}
-.looks img+img{aspect-ratio:1}
-footer{background:var(--ink);color:var(--paper);padding:70px 4vw 30px}
-footer .big{font:clamp(90px,26vw,420px)/.9 var(--d);text-align:center;color:var(--bg)}
-footer p{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid #fff3;padding-top:20px;margin-top:20px}
-aside{position:fixed;top:0;bottom:0;right:0;width:min(400px,100%);background:var(--paper);z-index:9;padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:-30px 0 60px #0004;transform:translateX(110%);visibility:hidden}
-aside header{display:flex;justify-content:space-between;align-items:center}
+body{font:15px/1.55 var(--f);background:var(--bg);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.info{background:var(--ink);color:var(--bg);text-align:center;font-size:13px;padding:8px 16px}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 32px;height:68px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+header nav{display:flex;gap:26px}
+.logo{font-weight:700;font-size:22px;letter-spacing:-.02em}
+.tools{justify-self:end;display:flex;gap:22px;align-items:center}
+.tools button{min-height:44px}
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);min-height:min(640px,calc(100svh - 104px))}
+.hero img{width:100%;height:100%;object-fit:cover;min-height:360px}
+.hero>div{background:var(--soft);display:flex;flex-direction:column;justify-content:flex-end;padding:48px}
+h1{font-size:clamp(32px,3.6vw,52px);line-height:1.1;letter-spacing:-.02em;font-weight:600}
+.hero p{color:var(--mute);margin:14px 0 26px;max-width:38ch}
+.btn{background:var(--ink);color:var(--bg);padding:14px 26px;font-weight:600;min-height:48px;align-self:flex-start;display:inline-block}
+section{padding:64px 32px 0}
+h2{font-size:24px;font-weight:600;letter-spacing:-.01em}
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.cats button{text-align:left}
+.cats img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--soft)}
+.cats span{display:block;margin-top:10px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.bar{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chips button{padding:9px 14px;min-height:40px;border:1px solid var(--line)}
+.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 12px;margin-top:24px}
+figure{position:relative;background:var(--soft);aspect-ratio:4/5;overflow:hidden}
+figure img{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;top:10px;left:10px;background:var(--bg);padding:3px 9px;font-size:12px;font-weight:600}
+.card h3{font-size:15px;font-weight:500;margin-top:10px}
+.price{font-weight:600}
+.price s{color:var(--mute);font-weight:400;margin-left:8px}
+.price em{color:var(--red);font-style:normal}
+.buy{display:flex;gap:8px;margin-top:8px}
+.buy select{border:1px solid var(--line);background:var(--bg);min-height:42px;padding:0 8px}
+.buy button{flex:1;border:1px solid var(--ink);min-height:42px;font-weight:600}
+.buy button:hover{background:var(--ink);color:var(--bg)}
+.story{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:center}
+.story img{width:100%;aspect-ratio:5/4;object-fit:cover}
+.story>div{padding:0 6%}
+.story p{color:var(--mute);margin:12px 0 22px;max-width:44ch}
+.serv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:64px;padding:32px;border-block:1px solid var(--line)}
+.serv p{color:var(--mute)}
+footer{display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px;padding:48px 32px 28px;background:var(--soft);margin-top:64px}
+footer p,footer li{color:var(--mute);list-style:none}
+footer small{grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px;color:var(--mute)}
+aside{position:fixed;inset:0 0 0 auto;width:min(400px,100%);background:var(--bg);z-index:9;padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:-20px 0 50px #0002;transform:translateX(110%);visibility:hidden;transition:transform .3s ease,visibility .3s}
+aside.on{transform:none;visibility:visible}
+aside header{position:static;display:flex;justify-content:space-between;padding:0;height:auto;border:0}
 aside ul{list-style:none;flex:1;overflow:auto}
 aside li{display:flex;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
-aside .btn{width:100%}
-@media(max-width:900px){.links{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.looks{grid-template-columns:1fr}.bar{grid-template-columns:1fr;padding:14px;gap:10px;justify-items:stretch}.bar h1{text-align:center}.tabs{justify-content:center}.buy{justify-content:space-between}.buy p{text-align:left}.shot{height:52%;bottom:190px;border-radius:200px 200px 24px 24px}.word{top:11%;font-size:36vw}section{padding-block:70px}}
+aside .btn{align-self:stretch;text-align:center}
+@media(max-width:900px){header{grid-template-columns:auto 1fr;padding:0 16px}header nav{display:none}.hero{grid-template-columns:minmax(0,1fr);min-height:0}.hero img{height:56vw;min-height:260px}.hero>div{padding:28px 16px}section{padding:44px 16px 0}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.story{grid-template-columns:minmax(0,1fr)}.story>div{padding:0}.serv{grid-template-columns:1fr;padding:24px 16px}footer{grid-template-columns:1fr;padding-inline:16px}.buy{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
 </style>
 </head>
 <body>
-<header class="hero" id="hero">
-  <nav><a class="logo" href="#hero">TEINTE®</a><div class="links"><a href="#pieces">Les pièces</a><a href="#looks">Les looks</a><a href="#contact">Contact</a></div><button class="cart" id="open">Panier (<span id="count">0</span>)</button></nav>
-  <div class="word" id="word" aria-hidden="true">SOLEIL</div>
-  <div class="shot" id="shot"><img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=900&q=80" alt="Ensemble jaune soleil porté devant la mer"></div>
-  <div class="bar">
-    <h1>La couleur se porte en entier</h1>
-    <div class="tabs" role="tablist" id="tabs"></div>
-    <div class="buy"><p><b id="pname">Ensemble molleton</b><br><span id="price">8 900 DA</span></p><button class="btn" id="hbuy">Ajouter au panier</button></div>
-  </div>
+<p class="info">Livraison dans les 58 wilayas. Paiement à la livraison, CIB ou Edahabia.</p>
+<header>
+  <nav><a href="#articles">Nouveautés</a><a href="#rayons">Rayons</a><a href="#maille">La maille</a></nav>
+  <a class="logo" href="#">teinte</a>
+  <div class="tools"><button id="open">Panier (<span id="count">0</span>)</button></div>
 </header>
-<div class="ticker" aria-hidden="true"><div id="tick"><span>Livraison 58 wilayas</span><span>Paiement à la livraison</span><span>CIB et Edahabia</span><span>Échange sous 7 jours</span><span>Livraison 58 wilayas</span><span>Paiement à la livraison</span><span>CIB et Edahabia</span><span>Échange sous 7 jours</span></div></div>
-<section id="pieces"><h2>LES PIÈCES</h2><div class="grid" id="grid"></div></section>
-<section id="looks"><h2>PORTÉES DEHORS</h2><div class="looks">
-  <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=1100&q=80" alt="Manteau bleu ciel en ville" loading="lazy">
-  <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=900&q=80" alt="Manteau bordeaux et sacs de boutique" loading="lazy">
+<div class="hero">
+  <img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=1600&q=80" alt="Pulls et gilets beiges et bruns sur un portant">
+  <div><h1>La maille d’hiver est arrivée</h1><p>Pulls, gilets et ponchos dans les tons sable, camel et brun. Petites séries, réassort selon les demandes.</p><a class="btn" href="#articles">Voir les nouveautés</a></div>
+</div>
+<section id="rayons"><h2>Les rayons</h2><div class="cats">
+  <button data-f="Hauts"><img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=900&q=80" alt=""><span>Hauts</span></button>
+  <button data-f="Jeans et pantalons"><img src="https://images.unsplash.com/photo-1565084888279-aca607ecce0c?w=900&q=80" alt=""><span>Jeans et pantalons</span></button>
+  <button data-f="Accessoires"><img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=900&q=80" alt=""><span>Accessoires</span></button>
 </div></section>
-<footer id="contact"><div class="big">TEINTE</div><p><span>Alger. Commandes par message ou sur le site.</span><span>Concept de démonstration réalisé par Noxis Studio. Marque et prix fictifs.</span></p></footer>
-<aside id="drawer" aria-label="Panier"><header><h3>Votre panier</h3><button class="cart" id="close">Fermer</button></header><ul id="list"></ul><p><b>Total : <span id="total">0 DA</span></b></p><button class="btn" id="order">Commander</button><p id="msg" role="status"></p></aside>
-<script src="https://cdn.jsdelivr.net/npm/motion@12/dist/motion.js"></script>
+<section id="articles">
+  <div class="bar"><h2>Nouveautés</h2><div class="chips" id="chips"></div></div>
+  <div class="grid" id="grid"></div>
+</section>
+<section id="maille"><div class="story">
+  <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1200&q=80" alt="Vêtements clairs sur un portant suspendu" loading="lazy">
+  <div><h2>Choisir sa taille sans se tromper</h2><p>Chaque fiche indique les tailles disponibles. En cas d’erreur, l’échange se fait sous 7 jours, article non porté.</p><a class="btn" href="#articles">Retour aux articles</a></div>
+</div></section>
+<div class="serv">
+  <div><b>Livraison</b><p>À domicile ou en point relais, selon la wilaya.</p></div>
+  <div><b>Paiement</b><p>À la réception, ou en ligne par CIB et Edahabia.</p></div>
+  <div><b>Échange</b><p>Sous 7 jours pour la taille ou la couleur.</p></div>
+</div>
+<footer>
+  <div><b class="logo">teinte</b><p>Vêtements et accessoires, Alger.</p></div>
+  <ul><li>Suivre ma commande</li><li>Guide des tailles</li><li>Échanges</li></ul>
+  <ul><li>Nous écrire</li><li>Instagram</li><li>WhatsApp</li></ul>
+  <small>Concept de démonstration réalisé par Noxis Studio. Marque et prix fictifs.</small>
+</footer>
+<aside id="drawer" aria-label="Panier"><header><h2>Votre panier</h2><button id="close">Fermer</button></header><ul id="list"></ul><p><b>Total : <span id="total">0 DA</span></b></p><button class="btn" id="order">Commander</button><p id="msg" role="status"></p></aside>
 <script>
-const M=window.Motion,calm=matchMedia('(prefers-reduced-motion: reduce)').matches||!M;
-const anim=(el,k,o)=>calm?null:M.animate(el,k,o);
-const $=s=>document.querySelector(s),u=(id,w)=>`https://images.unsplash.com/photo-${id}?w=${w}&q=80`;
-const L=[
- {k:'Soleil',w:'SOLEIL',c:'#f2b90c',img:'1515886657613-9f3515b0c78f',n:'Ensemble molleton',p:8900},
- {k:'Lagune',w:'LAGUNE',c:'#18b89a',img:'1509631179647-0177331693ae',n:'Pantalon rayé large',p:6400},
- {k:'Nuit',w:'BRAISE',c:'#e4522f',img:'1529139574466-a303027c1d8b',n:'T-shirt rouge imprimé',p:3200}];
-L.forEach(l=>new Image().src=u(l.img,900));
-const tabs=$('#tabs');let cur=0;
-tabs.innerHTML=L.map((l,i)=>`<button role="tab" aria-selected="${!i}">${i?'':'<i></i>'}<span>${['Soleil','Lagune','Braise'][i]}</span></button>`).join('');
-function letters(word){$('#word').innerHTML=[...word].map(c=>`<span>${c}</span>`).join('');anim('#word span',{y:['45%','0%'],opacity:[0,1]},{delay:M&&M.stagger(.045),type:'spring',bounce:.35,duration:.8})}
-function pick(i){if(i===cur)return;cur=i;const l=L[i],b=[...tabs.children],pill=tabs.querySelector('i'),x=pill.getBoundingClientRect();
- b.forEach((t,j)=>t.setAttribute('aria-selected',j===i));b[i].prepend(pill);
- const y=pill.getBoundingClientRect();anim(pill,{x:[x.left-y.left,0],scaleX:[x.width/y.width,1]},{type:'spring',bounce:.25,duration:.6});
- if(calm)$('#hero').style.background=l.c;else M.animate('#hero',{backgroundColor:l.c},{duration:.6});
- letters(l.w);
- const img=new Image();img.src=u(l.img,900);img.alt=l.n;$('#shot').append(img);
- const done=()=>{while($('#shot').children.length>1)$('#shot').firstElementChild.remove()};
- const a=anim(img,{clipPath:['inset(100% 0 0 0)','inset(0% 0 0 0)'],scale:[1.25,1]},{duration:.8,ease:[.22,1,.36,1]});a?a.then(done):done();
- $('#pname').textContent=l.n;$('#price').textContent=fmt(l.p)}
-[...tabs.children].forEach((t,i)=>t.onclick=()=>pick(i));
+const $=s=>document.querySelector(s),u=id=>`https://images.unsplash.com/photo-${id}?w=700&h=875&fit=crop&q=80`;
 const fmt=n=>n.toLocaleString('fr-FR')+' DA';
-const P=[['Manteau ciel','1539109136881-3be0616acf4b',14500],['Robe à fleurs','1496747611176-843222e1e57c',7200],['Blazer camel','1552374196-1ab2a1c593e8',11800],['Poncho maille','1434389677669-e08b4cac3105',5600],['Pantalon rosé','1594633312681-425c7b97ccd1',4900],['Caban à carreaux','1485968579580-b6d095142e6e',12900],['Top émeraude','1469334031218-e382a71b716b',2800],['Chemises du vestiaire','1490481651871-ab68de25d43d',3900]];
-$('#grid').innerHTML=P.map((p,i)=>`<article class="card"><figure><img src="${u(p[1],600)}" alt="${p[0]}" loading="lazy"><button class="add" data-i="${i}">Ajouter</button></figure><h3>${p[0]}</h3><p><span>${fmt(p[2])}</span><span>S à XL</span></p></article>`).join('');
-let cart=[];
-function add(n,p){cart.push([n,p]);$('#count').textContent=cart.length;$('#list').innerHTML=cart.map(c=>`<li><span>${c[0]}</span><b>${fmt(c[1])}</b></li>`).join('');$('#total').textContent=fmt(cart.reduce((s,c)=>s+c[1],0));$('#msg').textContent='';anim('#open',{scale:[1.25,1]},{type:'spring',bounce:.6})}
-$('#grid').onclick=e=>{const b=e.target.closest('.add');if(b){add(P[b.dataset.i][0],P[b.dataset.i][2]);b.textContent='Ajouté';setTimeout(()=>b.textContent='Ajouter',1200)}};
-$('#hbuy').onclick=()=>{add(L[cur].n,L[cur].p);drawer(true)};
-const D=$('#drawer');
-function drawer(on){if(on)D.style.visibility='visible';const to=on?'translateX(0%)':'translateX(110%)';const end=()=>{if(!on)D.style.visibility='hidden'};if(calm){D.style.transform=to;end()}else M.animate(D,{transform:to},{type:'spring',bounce:.15,duration:.55}).then(end);(on?$('#close'):$('#open')).focus()}
+/* nom, photo, prix, rayon, ancien prix, étiquette */
+const P=[
+ ['Poncho maille écru','1434389677669-e08b4cac3105',5600,'Hauts',0,'Nouveau'],
+ ['Sweat col rond blanc','1620799140408-edc6dcb6d633',4200,'Hauts',5400],
+ ['Chemise en jean','1596755094514-f87e34085b2c',4900,'Hauts'],
+ ['Pantalon droit marine','1624378439575-d8705ad7ae80',4700,'Jeans et pantalons'],
+ ['T-shirt coton sauge','1523381210434-271e8be1f52b',2400,'Hauts',0,'Nouveau'],
+ ['Jean brut','1565084888279-aca607ecce0c',6200,'Jeans et pantalons'],
+ ['Sac à dos ville','1553062407-98eeb64c6a62',5900,'Accessoires',6900],
+ ['Ensemble maille et jean','1556905055-8f358a7a47b2',7800,'Accessoires']];
+const F=['Tout','Hauts','Jeans et pantalons','Accessoires'];
+$('#chips').innerHTML=F.map((f,i)=>`<button aria-pressed="${!i}">${f}</button>`).join('');
+function show(f){
+ $('#grid').innerHTML=P.map((p,i)=>[p,i]).filter(([p])=>f==='Tout'||p[3]===f).map(([p,i])=>`<article class="card"><figure><img src="${u(p[1])}" alt="${p[0]}">${p[5]?`<span class="tag">${p[5]}</span>`:''}</figure><h3>${p[0]}</h3><p class="price">${p[4]?`<em>${fmt(p[2])}</em><s>${fmt(p[4])}</s>`:fmt(p[2])}</p><div class="buy">${p[3]==='Accessoires'?'':`<select aria-label="Taille"><option>S</option><option selected>M</option><option>L</option><option>XL</option></select>`}<button data-i="${i}">Ajouter</button></div></article>`).join('');
+ [...$('#chips').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===f))}
+show('Tout');
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(b)show(b.textContent)};
+document.querySelectorAll('.cats button').forEach(b=>b.onclick=()=>{show(b.dataset.f);$('#articles').scrollIntoView({behavior:'smooth'})});
+const cart=[];
+$('#grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=P[b.dataset.i],s=b.parentNode.querySelector('select');
+ cart.push([p[0]+(s?', taille '+s.value:''),p[2]]);$('#count').textContent=cart.length;
+ $('#list').innerHTML=cart.map(c=>`<li><span>${c[0]}</span><b>${fmt(c[1])}</b></li>`).join('');$('#total').textContent=fmt(cart.reduce((t,c)=>t+c[1],0));$('#msg').textContent='';
+ b.textContent='Ajouté';setTimeout(()=>b.textContent='Ajouter',1200)};
+const drawer=on=>{$('#drawer').classList.toggle('on',on)};
 $('#open').onclick=()=>drawer(true);$('#close').onclick=()=>drawer(false);
-addEventListener('keydown',e=>e.key==='Escape'&&D.style.visibility==='visible'&&drawer(false));
+addEventListener('keydown',e=>e.key==='Escape'&&drawer(false));
 $('#order').onclick=()=>$('#msg').textContent=cart.length?'Démonstration : aucune commande n’est envoyée.':'Votre panier est vide.';
-if(!calm){letters('SOLEIL');
- M.animate('#shot',{y:['40%','0%']},{duration:1,ease:[.22,1,.36,1]});
- M.animate('.bar',{y:[120,0],opacity:[0,1]},{delay:.35,type:'spring',bounce:.25});
- M.animate('#tick',{x:['0%','-50%']},{duration:22,repeat:Infinity,ease:'linear'});
- M.inView('.card',el=>{M.animate(el,{y:[60,0],opacity:[0,1]},{duration:.7,delay:([...el.parentNode.children].indexOf(el)%4)*.08,ease:[.22,1,.36,1]})},{amount:.2});
- M.scroll(M.animate('#word',{y:[0,220]},{ease:'linear'}),{target:$('#hero'),offset:['start start','end start']});
- M.hover('.card figure',el=>{const i=el.querySelector('img');M.animate(i,{scale:1.07},{duration:.5});return()=>M.animate(i,{scale:1},{duration:.5})});}
 </script>
 </body>
 </html>

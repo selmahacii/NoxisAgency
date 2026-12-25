@@ -80,7 +80,7 @@ function RootShell({ children }) {
     ] })
   ] });
 }
-const $$splitComponentImporter$4 = () => import("./services-DLYyWb00.mjs");
+const $$splitComponentImporter$4 = () => import("./services-BRtY0Svt.mjs");
 const Route$4 = createFileRoute("/services")({
   component: lazyRouteComponent($$splitComponentImporter$4, "component"),
   head: () => ({
@@ -163,7 +163,7 @@ const services = [
   }
 ];
 const serviceById = (id) => services.find((s) => s.id === id);
-const $$splitComponentImporter$3 = () => import("./contact-BKeL0Cbm.mjs");
+const $$splitComponentImporter$3 = () => import("./contact-DReLyf29.mjs");
 const Route$3 = createFileRoute("/contact")({
   component: lazyRouteComponent($$splitComponentImporter$3, "component"),
   validateSearch: (search) => {
@@ -181,7 +181,7 @@ const Route$3 = createFileRoute("/contact")({
     }]
   })
 });
-const $$splitComponentImporter$2 = () => import("./index-DdvykRqR.mjs");
+const $$splitComponentImporter$2 = () => import("./index-Br9PaEJy.mjs");
 const Route$2 = createFileRoute("/")({
   component: lazyRouteComponent($$splitComponentImporter$2, "component"),
   head: () => ({
@@ -193,7 +193,7 @@ const Route$2 = createFileRoute("/")({
     }]
   })
 });
-const $$splitComponentImporter$1 = () => import("./work.index-1W6CkX8V.mjs");
+const $$splitComponentImporter$1 = () => import("./work.index-DfeO0gxI.mjs");
 const Route$1 = createFileRoute("/work/")({
   component: lazyRouteComponent($$splitComponentImporter$1, "component"),
   validateSearch: (search) => {
@@ -217,9 +217,9 @@ const elhuyam3 = "/assets/elhuyam3-XB1BhrSE.webp";
 const azconfort1 = "/assets/azconfort1-B6yAUF7h.webp";
 const azconfort2 = "/assets/azconfort2-BKyXHQXd.webp";
 const azconfort3 = "/assets/azconfort3-CBQQbyK9.webp";
-const teinte1 = "/assets/teinte1-DTAxEfRM.webp";
-const teinte2 = "/assets/teinte2-D1qy6EzR.webp";
-const teinte3 = "/assets/teinte3-Q16yDt99.webp";
+const teinte1 = "/assets/teinte1-znWYQ201.webp";
+const teinte2 = "/assets/teinte2-BrOfSV3A.webp";
+const teinte3 = "/assets/teinte3-Vbtp1hf1.webp";
 const rivage1 = "/assets/rivage1-D5LVONd6.webp";
 const rivage2 = "/assets/rivage2-BpdArIBC.webp";
 const rivage3 = "/assets/rivage3-RV03eOpO.webp";
@@ -292,16 +292,16 @@ const projects = [
   {
     slug: "teinte",
     service: "ecommerce",
-    title: { fr: "Teinte, mode en couleurs", ar: "Teinte، أزياء بالألوان" },
-    summary: { fr: "Une boutique qui change de couleur avec la collection.", ar: "متجر يتغيّر لونه مع التشكيلة." },
-    problem: { fr: "Les nouvelles collections passent inaperçues dans un catalogue qui se ressemble d’une saison à l’autre.", ar: "التشكيلات الجديدة لا تُلاحظ في كتالوج يتشابه من موسم لآخر." },
+    title: { fr: "Teinte, boutique de vêtements", ar: "Teinte، متجر ملابس" },
+    summary: { fr: "Une boutique de vêtements claire, avec rayons, tailles et panier.", ar: "متجر ملابس واضح: أقسام ومقاسات وسلة." },
+    problem: { fr: "Les clients demandent les tailles et les prix par message avant chaque commande.", ar: "الزبائن يسألون عن المقاسات والأسعار في الرسائل قبل كل طلب." },
     features: [
-      { fr: "Vitrine animée par collection", ar: "واجهة متحركة لكل تشكيلة" },
-      { fr: "Ajout au panier depuis la grille", ar: "الإضافة إلى السلة من القائمة" },
+      { fr: "Rayons et filtres par type d’article", ar: "أقسام وتصفية حسب نوع القطعة" },
+      { fr: "Choix de la taille et ajout au panier", ar: "اختيار المقاس والإضافة إلى السلة" },
       { fr: "Lecture pensée pour le téléphone", ar: "تصميم مريح على الهاتف" }
     ],
     value: [
-      { fr: "La collection se voit dès l’arrivée", ar: "التشكيلة تظهر فور الدخول" },
+      { fr: "Les tailles et les prix sont affichés", ar: "المقاسات والأسعار ظاهرة" },
       { fr: "Commander demande peu de gestes", ar: "الطلب في خطوات قليلة" },
       { fr: "La marque a une allure à elle", ar: "للعلامة هوية خاصة" }
     ],
@@ -563,7 +563,7 @@ const projects = [
     images: [epicerie1, epicerie2]
   }
 ];
-const $$splitComponentImporter = () => import("./work._slug-499sV0KN.mjs");
+const $$splitComponentImporter = () => import("./work._slug-BXu2GhtZ.mjs");
 const Route = createFileRoute("/work/$slug")({
   component: lazyRouteComponent($$splitComponentImporter, "component"),
   loader: ({

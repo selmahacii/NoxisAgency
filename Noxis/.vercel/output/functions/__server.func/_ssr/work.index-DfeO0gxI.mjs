@@ -1,8 +1,8 @@
 import { j as jsxRuntimeExports } from "../_libs/react.mjs";
 import { L as Link } from "../_libs/tanstack__react-router.mjs";
-import { L as Layout } from "./Layout-C4s3ZxiZ.mjs";
-import { R as Reveal, C as CallToAction } from "./Sections-CHeR39t9.mjs";
-import { u as useI18n, b as Route$1, p as projects, s as services, a as serviceById } from "./router-CJagukiI.mjs";
+import { L as Layout } from "./Layout-DPSoqZgC.mjs";
+import { R as Reveal, C as CallToAction } from "./Sections-DhY42wkF.mjs";
+import { u as useI18n, b as Route$1, p as projects, s as services, a as serviceById } from "./router-2L2znJ6Y.mjs";
 import "../_libs/tanstack__router-core.mjs";
 import "../_libs/tanstack__history.mjs";
 import "../_libs/cookie-es.mjs";

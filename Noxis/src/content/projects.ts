@@ -110,16 +110,16 @@ export const projects: Project[] = [
   {
     slug: "teinte",
     service: "ecommerce",
-    title: { fr: "Teinte, mode en couleurs", ar: "Teinte، أزياء بالألوان" },
-    summary: { fr: "Une boutique qui change de couleur avec la collection.", ar: "متجر يتغيّر لونه مع التشكيلة." },
-    problem: { fr: "Les nouvelles collections passent inaperçues dans un catalogue qui se ressemble d’une saison à l’autre.", ar: "التشكيلات الجديدة لا تُلاحظ في كتالوج يتشابه من موسم لآخر." },
+    title: { fr: "Teinte, boutique de vêtements", ar: "Teinte، متجر ملابس" },
+    summary: { fr: "Une boutique de vêtements claire, avec rayons, tailles et panier.", ar: "متجر ملابس واضح: أقسام ومقاسات وسلة." },
+    problem: { fr: "Les clients demandent les tailles et les prix par message avant chaque commande.", ar: "الزبائن يسألون عن المقاسات والأسعار في الرسائل قبل كل طلب." },
     features: [
-      { fr: "Vitrine animée par collection", ar: "واجهة متحركة لكل تشكيلة" },
-      { fr: "Ajout au panier depuis la grille", ar: "الإضافة إلى السلة من القائمة" },
+      { fr: "Rayons et filtres par type d’article", ar: "أقسام وتصفية حسب نوع القطعة" },
+      { fr: "Choix de la taille et ajout au panier", ar: "اختيار المقاس والإضافة إلى السلة" },
       { fr: "Lecture pensée pour le téléphone", ar: "تصميم مريح على الهاتف" },
     ],
     value: [
-      { fr: "La collection se voit dès l’arrivée", ar: "التشكيلة تظهر فور الدخول" },
+      { fr: "Les tailles et les prix sont affichés", ar: "المقاسات والأسعار ظاهرة" },
       { fr: "Commander demande peu de gestes", ar: "الطلب في خطوات قليلة" },
       { fr: "La marque a une allure à elle", ar: "للعلامة هوية خاصة" },
     ],

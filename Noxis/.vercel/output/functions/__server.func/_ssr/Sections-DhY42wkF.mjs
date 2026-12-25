@@ -1,6 +1,6 @@
 import { r as reactExports, j as jsxRuntimeExports } from "../_libs/react.mjs";
 import { L as Link } from "../_libs/tanstack__react-router.mjs";
-import { u as useI18n } from "./router-CJagukiI.mjs";
+import { u as useI18n } from "./router-2L2znJ6Y.mjs";
 import { i as inView, a as animate } from "../_libs/framer-motion.mjs";
 import { P as Plus } from "../_libs/lucide-react.mjs";
 import { ac as stagger } from "../_libs/motion-dom.mjs";
